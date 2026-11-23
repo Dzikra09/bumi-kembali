@@ -1,0 +1,20 @@
+# Dependensi
+node_modules/
+
+# Variabel lingkungan
+.env
+.env.local
+
+# File AI Agent lokal
+CLAUDE.local.md
+
+# Build output
+dist/
+build/
+
+# macOS
+.DS_Store
+
+# Log npm
+npm-debug.log*
+npm-error.log*
