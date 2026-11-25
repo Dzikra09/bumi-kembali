@@ -1,22 +1,40 @@
-const { Sequelize } = require('sequelize');
-require('dotenv').config();
+'use strict';
 
-const sequelize = new Sequelize(process.env.DATABASE_URL, {
+/**
+ * src/config/database.js
+ * Koneksi Sequelize ke PostgreSQL lewat pooler Transaction-mode Supabase.
+ *
+ * Pooler Transaction-mode (DATABASE_URL_POOLED, port 6543) dipakai untuk
+ * koneksi runtime aplikasi di Vercel Serverless Functions (Architecture.md 5.1).
+ * `dialectModule: require('pg')` disertakan agar bundler serverless Vercel
+ * memaketkan driver `pg` dengan benar.
+ */
+
+const { Sequelize } = require('sequelize');
+const pg = require('pg');
+const env = require('./env');
+
+const sequelize = new Sequelize(env.DATABASE_URL_POOLED, {
     dialect: 'postgres',
-    dialectModule: require('pg'),
-    logging: false,
+    dialectModule: pg,
     dialectOptions: {
         ssl: {
-            rejectUnauthorized: false
-        }
+            require: true,
+            rejectUnauthorized: false,
+        },
     },
     pool: {
         max: 2,
         min: 0,
-        acquire: 60000,
+        acquire: 20000,
         idle: 10000,
-        evict: 10000
-    }
+    },
+    logging: env.NODE_ENV === 'development' ? (msg) => console.log('[SQL]', msg) : false,
+    define: {
+        underscored: true,
+        timestamps: false,
+        freezeTableName: true,
+    },
 });
 
 module.exports = sequelize;

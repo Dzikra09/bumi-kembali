@@ -1,26 +1,32 @@
-// Entry point lokal untuk pengembangan saja (node src/server.js)
-// Di produksi Vercel memanggil app.js langsung lewat api/index.js, bukan berkas ini
-require('dotenv').config();
+'use strict';
 
-const app      = require('./app');
+/**
+ * src/server.js
+ * Titik masuk HANYA untuk pengembangan lokal (`node src/server.js` / `npm run dev`).
+ * Di produksi Vercel memanggil `src/app.js` lewat `api/index.js`, bukan berkas ini.
+ *
+ * TIDAK ada job terjadwal (node-cron) di sini — lihat D-47 dan Architecture.md Bagian 2.
+ */
+
+const app = require('./app');
+const env = require('./config/env');
 const sequelize = require('./config/database');
 
-const PORT = process.env.PORT || 3000;
+const PORT = env.PORT;
 
-const startServer = async () => {
+async function mulai() {
     try {
         await sequelize.authenticate();
-
-        console.log('Database Supabase berhasil terhubung!');
-
-        app.listen(PORT, () => {
-            console.log(`Server BumiKembali berjalan di http://localhost:${PORT}`);
-        });
-
-    } catch (error) {
-        console.error('Koneksi database gagal:', error.message);
-        process.exit(1);
+        console.log('✔ Koneksi database berhasil.');
+    } catch (err) {
+        console.error('✖ Koneksi database gagal:', err.message);
     }
-};
 
-startServer();
+    app.listen(PORT, () => {
+        console.log(`✔ Server berjalan di http://localhost:${PORT}`);
+        console.log(`  Lingkungan : ${env.NODE_ENV}`);
+        console.log(`  Frontend   : ${env.FRONTEND_URL}`);
+    });
+}
+
+mulai();
