@@ -2,6 +2,7 @@
   "name": "bumikembali-frontend",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "description": "BumiKembali Frontend SPA — React + Vite + Tailwind CSS",
   "scripts": {
     "dev": "vite",
@@ -21,9 +22,14 @@
     "recharts": "^2.15.3"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
     "@vitejs/plugin-react": "^4.4.1",
     "autoprefixer": "^10.4.21",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react": "^7.37.5",
+    "globals": "^15.15.0",
     "postcss": "^8.5.3",
-    "tailwindcss": "^3.4.17"
+    "tailwindcss": "^3.4.17",
+    "vitest": "^3.2.7"
   }
 }

@@ -11,7 +11,8 @@
     "seed": "node ../db/seed.js",
     "test:db": "node ../db/verify.js",
     "lint": "eslint src/",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:sql": "node ../db/tests/run.js"
   },
   "keywords": [],
   "author": "",
