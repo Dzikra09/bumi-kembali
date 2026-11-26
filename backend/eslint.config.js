@@ -21,6 +21,7 @@ module.exports = [
     // Pengaturan bahasa & aturan untuk proyek Node.js CommonJS
     {
         files: ['**/*.js'],
+        ignores: ['**/__tests__/**'],
         languageOptions: {
             ecmaVersion: 2022,
             sourceType: 'commonjs',
@@ -30,6 +31,21 @@ module.exports = [
         },
         rules: {
             // Larang variabel tidak terpakai sebagai warning agar tidak menghambat dev awal
+            'no-unused-vars': ['warn', { argsIgnorePattern: '^_' }],
+        },
+    },
+
+    // Override untuk file test Vitest yang menggunakan ESM import/export
+    {
+        files: ['**/__tests__/**/*.{js,mjs}', '**/*.test.{js,mjs}'],
+        languageOptions: {
+            ecmaVersion: 2022,
+            sourceType: 'module',
+            globals: {
+                ...globals.node,
+            },
+        },
+        rules: {
             'no-unused-vars': ['warn', { argsIgnorePattern: '^_' }],
         },
     },
