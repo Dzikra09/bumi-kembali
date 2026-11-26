@@ -1,0 +1,58 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --krem-50: #FCF9F1;
+  --krem-100: #F6F3EB;
+  --krem-200: #F0EEE6;
+  --putih: #FFFFFF;
+
+  --teks-900: #1F1D1A;
+  --teks-600: #55524B;
+  --teks-400: #8A8678;
+
+  --hijau-50: #E6F4EA;
+  --hijau-200: #AFF0CC;
+  --hijau-500: #2F6B4F;
+  --hijau-700: #125238;
+  --hijau-900: #0B3B29;
+
+  --oranye-100: #FDF0E9;
+  --oranye-300: #EEB98C;
+  --oranye-500: #E8873A;
+  --oranye-700: #954A00;
+
+  --merah-100: #FFF4F3;
+  --merah-700: #BA1A1A;
+
+  --abu-100: #EAE7DF;
+  --abu-700: #6B6760;
+
+  --radius-kecil: 8px;
+  --radius-sedang: 12px;
+  --radius-besar: 16px;
+  --radius-xbesar: 24px;
+  --radius-penuh: 9999px;
+
+  --elevasi-1: 0 2px 8px rgba(18, 82, 56, 0.08);
+}
+
+@layer base {
+  html {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 16px;
+    background-color: var(--krem-50);
+    color: var(--teks-900);
+  }
+
+  /* Cincin fokus terlihat (Design_System.md Bagian 9: hijau-500, 2px) */
+  :focus-visible {
+    outline: 2px solid var(--hijau-500);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
