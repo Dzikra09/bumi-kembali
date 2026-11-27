@@ -1,6 +1,7 @@
 import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { RequireAuth, RequireRole } from '../core/auth';
+import { DaftarPage, MasukPage } from '../features/auth';
 import { PlaceholderPage } from './PlaceholderPage';
 
 /**
@@ -24,23 +25,15 @@ export function AppRoutes() {
           />
         }
       />
+      <Route path="/masuk" element={<MasukPage />} />
+      <Route path="/daftar" element={<DaftarPage />} />
       <Route
-        path="/masuk"
+        path="/kebijakan-privasi"
         element={
           <PlaceholderPage
-            judul="Masuk ke Akun"
+            judul="Kebijakan Privasi BumiKembali"
             kelompok="Publik"
-            keterangan="Segera Hadir — Halaman masuk dengan email dan kata sandi."
-          />
-        }
-      />
-      <Route
-        path="/daftar"
-        element={
-          <PlaceholderPage
-            judul="Daftar Akun Baru"
-            kelompok="Publik"
-            keterangan="Segera Hadir — Registrasi akun Pemasok atau Penerima."
+            keterangan="Segera Hadir — Ringkasan pengelolaan data pribadi pengguna BumiKembali (UU Nomor 27 Tahun 2022)."
           />
         }
       />

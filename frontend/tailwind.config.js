@@ -1,6 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 // Token warna, radius, dan fontFamily disalin persis dari Design_System.md Bagian 10.
-module.exports = {
+export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
     extend: {
