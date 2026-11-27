@@ -42,6 +42,9 @@ function errorHandler(err, req, res, next) {
         const [statusBaku, pesanBaku] = PETA_GALAT[err.kode] || [err.statusHttp || 500, err.message];
         const status = err.statusHttp || statusBaku;
         const pesan = err.pesanKustom || pesanBaku;
+        if (status >= 500) {
+            console.error('[ERROR]', err.message);
+        }
         return kirimGalat(res, status, err.kode, pesan, err.detail);
     }
 

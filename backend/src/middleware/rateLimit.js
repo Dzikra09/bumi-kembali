@@ -35,4 +35,19 @@ const rateLimitRegistrasi = rateLimit({
     },
 });
 
-module.exports = { rateLimitUmum, rateLimitRegistrasi };
+const rateLimitUnggahBukti = rateLimit({
+    windowMs: 60 * 60 * 1000, // 1 jam
+    max: 20,
+    standardHeaders: true,
+    legacyHeaders: false,
+    // Kunci per akun dari token JWT (bukan IP), dipasang sesudah authJwt (Bagian 9.10)
+    keyGenerator: (req) => `akun:${req.akun.peran}:${req.akun.id}`,
+    message: {
+        galat: {
+            kode: 'TERLALU_BANYAK_PERCOBAAN',
+            pesan: 'Terlalu banyak percobaan unggah bukti untuk akun ini. Coba lagi dalam 60 menit.',
+        },
+    },
+});
+
+module.exports = { rateLimitUmum, rateLimitRegistrasi, rateLimitUnggahBukti };
