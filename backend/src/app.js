@@ -16,6 +16,7 @@ const helmet = require('helmet');
 const cors = require('cors');
 
 const routes = require('./routes');
+const { rateLimitUmum } = require('./middleware/rateLimit');
 const errorHandler = require('./middleware/errorHandler');
 
 const app = express();
@@ -32,8 +33,11 @@ app.use(cors({
     credentials: true,
 }));
 
-// Body parser JSON
-app.use(express.json({ limit: '1mb' }));
+// Pembatas laju global untuk semua endpoint: 300 permintaan / 15 menit / IP (Bagian 9.10)
+app.use(rateLimitUmum);
+
+// Body parser JSON (dibatasi 100 KB per System_Design.md Bagian 9.5)
+app.use(express.json({ limit: '100kb' }));
 
 // Rute API
 app.use('/api', routes);

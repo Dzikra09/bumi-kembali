@@ -15,7 +15,12 @@ const TABEL_PERAN = {
 
 async function wajibAktif(req, res, next) {
     try {
-        const { id, peran } = req.pengguna;
+        const akun = req.akun || req.pengguna;
+        if (!akun) {
+            return next(new AppError('TOKEN_TIDAK_VALID', 401));
+        }
+
+        const { id, peran } = akun;
         const info = TABEL_PERAN[peran];
 
         if (!info) return next();

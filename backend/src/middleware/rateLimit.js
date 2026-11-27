@@ -2,35 +2,37 @@
 
 /**
  * src/middleware/rateLimit.js
- * Pembatas laju permintaan berbasis express-rate-limit (NFR-14).
+ * Pembatas laju permintaan berbasis express-rate-limit (System_Design.md Bagian 9.10):
+ *  - Semua endpoint : 300 permintaan per 15 menit per IP (dipasang global di app.js)
+ *  - Registrasi     : 10 permintaan per jam per IP (dipasang di POST /api/auth/daftar)
  */
 
 const rateLimit = require('express-rate-limit');
 
 const rateLimitUmum = rateLimit({
-    windowMs: 15 * 60 * 1000,
-    max: 200,
+    windowMs: 15 * 60 * 1000, // 15 menit
+    max: 300,
     standardHeaders: true,
     legacyHeaders: false,
     message: {
         galat: {
             kode: 'TERLALU_BANYAK_PERCOBAAN',
-            pesan: 'Terlalu banyak permintaan. Coba lagi dalam beberapa menit.',
+            pesan: 'Terlalu banyak percobaan. Coba lagi dalam beberapa menit.',
         },
     },
 });
 
-const rateLimitLogin = rateLimit({
-    windowMs: 15 * 60 * 1000,
-    max: 20,
+const rateLimitRegistrasi = rateLimit({
+    windowMs: 60 * 60 * 1000, // 1 jam
+    max: 10,
     standardHeaders: true,
     legacyHeaders: false,
     message: {
         galat: {
             kode: 'TERLALU_BANYAK_PERCOBAAN',
-            pesan: 'Terlalu banyak percobaan masuk. Coba lagi dalam beberapa menit.',
+            pesan: 'Terlalu banyak percobaan registrasi dari IP ini. Coba lagi dalam 60 menit.',
         },
     },
 });
 
-module.exports = { rateLimitUmum, rateLimitLogin };
+module.exports = { rateLimitUmum, rateLimitRegistrasi };
