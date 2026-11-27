@@ -85,6 +85,11 @@ function errorHandler(err, req, res, next) {
         return kirimGalat(res, status, 'BERKAS_TERLALU_BESAR', pesan);
     }
 
+    if (err.code === 'LIMIT_FILE_COUNT' || err.code === 'LIMIT_UNEXPECTED_FILE') {
+        const [status, pesan] = PETA_GALAT.VALIDASI_GAGAL;
+        return kirimGalat(res, status, 'VALIDASI_GAGAL', pesan);
+    }
+
     console.error('[ERROR]', err);
     const [status, pesan] = PETA_GALAT.KESALAHAN_SERVER;
     return kirimGalat(res, status, 'KESALAHAN_SERVER', pesan);
