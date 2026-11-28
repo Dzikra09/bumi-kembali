@@ -2,6 +2,7 @@ import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Card, Badge, Button } from '../components';
 import { useAuth } from '../core/auth';
+import { LoncengNotifikasi } from '../features/notifikasi';
 
 const MENU_PUBLIK = [
   { jalur: '/', label: 'Beranda' },
@@ -91,9 +92,12 @@ export function PlaceholderPage({ judul, keterangan, kelompok = 'Publik' }) {
           </nav>
 
           {sudahMasuk ? (
-            <Button varian="garis" onClick={keluar}>
-              Keluar ({pengguna?.peran})
-            </Button>
+            <div className="flex items-center gap-2">
+              {pengguna?.peran !== 'Admin' ? <LoncengNotifikasi /> : null}
+              <Button varian="garis" onClick={keluar}>
+                Keluar ({pengguna?.peran})
+              </Button>
+            </div>
           ) : null}
         </div>
       </header>
