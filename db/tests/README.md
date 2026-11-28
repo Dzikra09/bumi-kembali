@@ -30,6 +30,7 @@ pernyataan dalam satu skenario.
 | `001_constraint_koordinat.sql` | `chk_pemasok_koordinat` menolak koordinat di luar batas Indonesia |
 | `002_stok_barang.sql` | `sp_konfirmasi_transaksi` mengurangi stok ke 0 saat dikonfirmasi |
 | `003_batal_kembalikan_stok.sql` | Trigger mengembalikan stok setelah pesanan Dikonfirmasi dibatalkan |
+| `004_jarak_dan_geofuzzing.sql` | `fn_jarak_km`, pembulatan bertingkat `fn_bulatkan_jarak` (BR-10), dan geofuzzing deterministik (D-60) |
 
 ## Menambah Skenario Baru
 

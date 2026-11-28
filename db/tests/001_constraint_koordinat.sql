@@ -1,50 +1,36 @@
 -- db/tests/001_constraint_koordinat.sql
--- Skenario: chk_pemasok_koordinat menolak koordinat di luar batas Indonesia.
--- Rentang valid: latitude BETWEEN -11 AND 6, longitude BETWEEN 95 AND 141.
+-- Skenario: chk_pemasok_koordinat menolak koordinat di luar batas Indonesia
+--           serta menolak koordinat yang hanya terisi sebagian.
+-- Rentang valid (D-61): latitude BETWEEN -11 AND 6, longitude BETWEEN 95 AND 141.
 -- Semua operasi dibungkus BEGIN/ROLLBACK agar tidak mengubah data dev.
 
 BEGIN;
 
--- 1. Siapkan akun dummy untuk FK pemasok.aktif_id
-INSERT INTO akun (nama_lengkap, email, password_hash, peran)
-VALUES ('Uji Koordinat', 'uji.koord@test.invalid', 'x', 'Pemasok')
-RETURNING id;
-
--- Simpan id akun ke variabel sesi
 DO $$
 DECLARE
-  v_akun_id  UUID;
-  v_ditolak  BOOLEAN := FALSE;
+  v_ditolak BOOLEAN := FALSE;
 BEGIN
-  -- Dapatkan id akun yang baru dibuat
-  SELECT id INTO v_akun_id
-    FROM akun
-   WHERE email = 'uji.koord@test.invalid';
-
-  -- Aktifkan akun (kolom aktif di tabel akun)
-  UPDATE akun SET aktif = TRUE WHERE id = v_akun_id;
-
-  -- Coba insert pemasok dengan koordinat Tokyo (di luar Indonesia)
+  -- 1. Coba insert pemasok dengan koordinat Tokyo (latitude di luar [-11, 6])
   BEGIN
     INSERT INTO pemasok (
-      aktif_id, nama_usaha, jenis_entitas,
-      latitude, longitude,
-      alamat, kota, provinsi
+      nama, tipe_pemasok, email, password_hash, kontak,
+      alamat, area_tampil, latitude, longitude, persetujuan_privasi_pada
     ) VALUES (
-      v_akun_id,
       'Usaha Tokyo Test',
-      'Perorangan',
-      35.6762,   -- latitude Tokyo — di luar rentang [-11, 6]
-      139.6503,  -- longitude Tokyo — masih dalam [95, 141]
-      'Jl. Sakura 1', 'Tokyo', 'Tokyo'
+      'Usaha'::tipe_pemasok_t,
+      'uji.koord.tokyo@test.invalid',
+      'hash_dummy',
+      '6281234567901',
+      'Jl. Sakura 1',
+      'Tokyo',
+      35.6762,   -- di luar [-11, 6]
+      139.6503,  -- masih dalam [95, 141]
+      now()
     );
 
-    -- Jika sampai sini, constraint tidak bekerja → gagal
     RAISE EXCEPTION 'GAGAL: INSERT dengan koordinat Tokyo seharusnya ditolak oleh chk_pemasok_koordinat';
-
   EXCEPTION
     WHEN check_violation THEN
-      -- Ini yang diharapkan
       v_ditolak := TRUE;
       RAISE NOTICE 'LULUS: Koordinat Tokyo (lat=35.6762) ditolak oleh chk_pemasok_koordinat';
   END;
@@ -53,21 +39,25 @@ BEGIN
     RAISE EXCEPTION 'GAGAL: Constraint chk_pemasok_koordinat tidak bekerja';
   END IF;
 
-  -- Coba insert kedua: longitude di luar batas (> 141)
+  -- 2. Coba insert kedua: longitude di luar batas timur (> 141)
   v_ditolak := FALSE;
   BEGIN
     INSERT INTO pemasok (
-      aktif_id, nama_usaha, jenis_entitas,
-      latitude, longitude,
-      alamat, kota, provinsi
+      nama, tipe_pemasok, email, password_hash, kontak,
+      alamat, area_tampil, latitude, longitude, persetujuan_privasi_pada
     ) VALUES (
-      v_akun_id,
       'Usaha Luar Batas Timur',
-      'Perorangan',
-      -5.0,    -- latitude valid (dalam Indonesia)
+      'Usaha'::tipe_pemasok_t,
+      'uji.koord.timur@test.invalid',
+      'hash_dummy',
+      '6281234567902',
+      'Jl. Timur Jauh 1',
+      'Timur Jauh',
+      -5.0,    -- latitude valid
       142.0,   -- longitude di luar batas timur (> 141)
-      'Jl. Timur Jauh 1', 'Kota X', 'Provinsi Y'
+      now()
     );
+
     RAISE EXCEPTION 'GAGAL: INSERT dengan longitude=142 seharusnya ditolak';
   EXCEPTION
     WHEN check_violation THEN
@@ -79,21 +69,54 @@ BEGIN
     RAISE EXCEPTION 'GAGAL: Constraint tidak menolak longitude=142';
   END IF;
 
-  -- Verifikasi: insert pemasok dengan koordinat valid (Jakarta) HARUS berhasil
+  -- 3. Coba insert ketiga: hanya latitude terisi (longitude NULL)
+  v_ditolak := FALSE;
+  BEGIN
+    INSERT INTO pemasok (
+      nama, tipe_pemasok, email, password_hash, kontak,
+      alamat, area_tampil, latitude, longitude, persetujuan_privasi_pada
+    ) VALUES (
+      'Usaha Koordinat Sebagian',
+      'Usaha'::tipe_pemasok_t,
+      'uji.koord.parsial@test.invalid',
+      'hash_dummy',
+      '6281234567903',
+      'Jl. Sudirman 1',
+      'Jakarta Pusat',
+      -6.2088,
+      NULL,
+      now()
+    );
+
+    RAISE EXCEPTION 'GAGAL: INSERT dengan koordinat terisi sebagian seharusnya ditolak';
+  EXCEPTION
+    WHEN check_violation THEN
+      v_ditolak := TRUE;
+      RAISE NOTICE 'LULUS: Koordinat terisi sebagian (lon NULL) ditolak oleh chk_pemasok_koordinat';
+  END;
+
+  IF NOT v_ditolak THEN
+    RAISE EXCEPTION 'GAGAL: Constraint tidak menolak koordinat terisi sebagian';
+  END IF;
+
+  -- 4. Verifikasi: insert pemasok dengan koordinat valid (Jakarta) HARUS berhasil
   INSERT INTO pemasok (
-    aktif_id, nama_usaha, jenis_entitas,
-    latitude, longitude,
-    alamat, kota, provinsi
+    nama, tipe_pemasok, email, password_hash, kontak,
+    alamat, area_tampil, latitude, longitude, persetujuan_privasi_pada
   ) VALUES (
-    v_akun_id,
     'Usaha Jakarta Valid',
-    'Perorangan',
+    'Usaha'::tipe_pemasok_t,
+    'uji.koord.valid@test.invalid',
+    'hash_dummy',
+    '6281234567904',
+    'Jl. Sudirman 1, Jakarta',
+    'Sudirman, Jakarta',
     -6.2088,   -- latitude Jakarta — valid
     106.8456,  -- longitude Jakarta — valid
-    'Jl. Sudirman 1', 'Jakarta', 'DKI Jakarta'
+    now()
   );
-  RAISE NOTICE 'LULUS: Koordinat Jakarta (-6.2088, 106.8456) diterima';
 
+  RAISE NOTICE 'LULUS: Koordinat Jakarta (-6.2088, 106.8456) diterima';
 END;
 $$;
 
