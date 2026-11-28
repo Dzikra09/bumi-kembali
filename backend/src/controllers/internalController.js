@@ -10,8 +10,11 @@ const { kirimSukses } = require('../utils/respons');
 
 async function prosesKedaluwarsa(req, res, next) {
     try {
-        await internalService.prosesKedaluwarsa();
-        kirimSukses(res, { pesan: 'sp_proses_kedaluwarsa berhasil dijalankan.' });
+        const hasil = await internalService.jalankanSemuaPemeliharaan();
+        kirimSukses(res, {
+            pesan: 'Pemrosesan kedaluwarsa dan retensi berkala berhasil dijalankan.',
+            hasil,
+        });
     } catch (err) {
         next(err);
     }
