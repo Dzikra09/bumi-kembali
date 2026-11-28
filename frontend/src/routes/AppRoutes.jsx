@@ -2,6 +2,7 @@ import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { RequireAuth, RequireRole } from '../core/auth';
 import { DaftarPage, MasukPage } from '../features/auth';
+import { ProfilPage } from '../features/akun';
 import { PlaceholderPage } from './PlaceholderPage';
 
 /**
@@ -81,16 +82,7 @@ export function AppRoutes() {
               />
             }
           />
-          <Route
-            path="/pemasok/profil"
-            element={
-              <PlaceholderPage
-                judul="Profil Pemasok"
-                kelompok="Pemasok"
-                keterangan="Segera Hadir — Identitas, lokasi, titik serah terima, WhatsApp, dan pengajuan V3."
-              />
-            }
-          />
+          <Route path="/pemasok/profil" element={<ProfilPage />} />
         </Route>
 
         {/* 3. Rute Penerima */}
@@ -135,16 +127,12 @@ export function AppRoutes() {
               />
             }
           />
-          <Route
-            path="/penerima/profil"
-            element={
-              <PlaceholderPage
-                judul="Profil Penerima"
-                kelompok="Penerima"
-                keterangan="Segera Hadir — Identitas, lokasi, WhatsApp, dan bukti kegiatan V1."
-              />
-            }
-          />
+          <Route path="/penerima/profil" element={<ProfilPage />} />
+        </Route>
+
+        {/* Rute Profil bersama untuk Pemasok dan Penerima (BUKAN Admin) */}
+        <Route element={<RequireRole peranDiizinkan={['Pemasok', 'Penerima']} />}>
+          <Route path="/profil" element={<ProfilPage />} />
         </Route>
 
         {/* 4. Rute Admin */}

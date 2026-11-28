@@ -10,9 +10,9 @@ const MENU_PUBLIK = [
 ];
 
 const MENU_PERAN = [
-  { jalur: '/pemasok', label: 'Dashboard Pemasok' },
-  { jalur: '/penerima', label: 'Dashboard Penerima' },
-  { jalur: '/admin', label: 'Dashboard Admin' },
+  { jalur: '/pemasok', label: 'Dashboard Pemasok', peran: 'Pemasok' },
+  { jalur: '/penerima', label: 'Dashboard Penerima', peran: 'Penerima' },
+  { jalur: '/admin', label: 'Dashboard Admin', peran: 'Admin' },
 ];
 
 /**
@@ -54,19 +54,38 @@ export function PlaceholderPage({ judul, keterangan, kelompok = 'Publik' }) {
             })}
             {MENU_PERAN.map((item) => {
               const aktif = lokasi.pathname.startsWith(item.jalur);
+              const tampilkanProfilPeran =
+                sudahMasuk &&
+                item.peran === pengguna?.peran &&
+                (pengguna?.peran === 'Pemasok' || pengguna?.peran === 'Penerima');
+
               return (
-                <Link
-                  key={item.jalur}
-                  to={item.jalur}
-                  className={[
-                    'inline-flex items-center min-h-[44px] px-4 rounded-full text-[16px] font-medium transition-colors',
-                    aktif
-                      ? 'bg-hijau-700 text-white'
-                      : 'text-teks-600 hover:bg-krem-100',
-                  ].join(' ')}
-                >
-                  {item.label}
-                </Link>
+                <React.Fragment key={item.jalur}>
+                  <Link
+                    to={item.jalur}
+                    className={[
+                      'inline-flex items-center min-h-[44px] px-4 rounded-full text-[16px] font-medium transition-colors',
+                      aktif
+                        ? 'bg-hijau-700 text-white'
+                        : 'text-teks-600 hover:bg-krem-100',
+                    ].join(' ')}
+                  >
+                    {item.label}
+                  </Link>
+                  {tampilkanProfilPeran ? (
+                    <Link
+                      to="/profil"
+                      className={[
+                        'inline-flex items-center min-h-[44px] px-4 rounded-full text-[16px] font-medium transition-colors',
+                        lokasi.pathname === '/profil'
+                          ? 'bg-hijau-700 text-white'
+                          : 'text-teks-600 hover:bg-krem-100',
+                      ].join(' ')}
+                    >
+                      Profil
+                    </Link>
+                  ) : null}
+                </React.Fragment>
               );
             })}
           </nav>
