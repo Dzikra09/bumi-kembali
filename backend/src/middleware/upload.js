@@ -130,6 +130,30 @@ function unggahBanyakBerkas({
     };
 }
 
+/**
+ * Middleware unggah banyak berkas opsional yang mendukung baik permintaan JSON biasa
+ * maupun `multipart/form-data` (misalnya PUT /api/barang/:id dengan 0-3 foto).
+ */
+function unggahBanyakBerkasOpsional({
+    field = 'foto',
+    maksimalBerkas = 3,
+    batasUkuran = BATAS_UKURAN_BYTE,
+    daftarMime = MIME_FOTO_BARANG,
+} = {}) {
+    const middlewareMulter = buatUpload({
+        batasUkuran,
+        maksimalBerkas,
+        daftarMime,
+    }).array(field, maksimalBerkas);
+
+    return function (req, res, next) {
+        if (!req.is('multipart/form-data')) {
+            return next();
+        }
+        return middlewareMulter(req, res, next);
+    };
+}
+
 module.exports = {
     BATAS_UKURAN_BYTE,
     MIME_FOTO_BARANG,
@@ -137,4 +161,5 @@ module.exports = {
     buatUpload,
     unggahSatuBerkas,
     unggahBanyakBerkas,
+    unggahBanyakBerkasOpsional,
 };
