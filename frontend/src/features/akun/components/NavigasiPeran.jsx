@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Bell, LogOut, Menu, X, Leaf, User } from 'lucide-react';
+import { LogOut, Menu, X, Leaf, User } from 'lucide-react';
 import { useAuth } from '../../../core/auth';
+import { LoncengNotifikasi } from '../../notifikasi';
 
 const MENU_PER_PERAN = {
   Pemasok: [
@@ -101,14 +102,7 @@ export function NavigasiPeran() {
         {/* Kanan: Notifikasi, Info Akun, Keluar, dan Hamburger Mobile */}
         <div className="flex items-center gap-2">
           {peran !== 'Admin' ? (
-            <button
-              type="button"
-              aria-label="Notifikasi (segera hadir di tahap notifikasi)"
-              title="Daftar notifikasi akan aktif di tahap berikutnya"
-              className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-sedang bg-krem-100 text-teks-600 hover:bg-krem-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-hijau-500"
-            >
-              <Bell className="w-5 h-5" aria-hidden="true" />
-            </button>
+            <LoncengNotifikasi />
           ) : null}
 
           <div className="hidden sm:flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-krem-100 border border-krem-200 max-w-[230px]">
