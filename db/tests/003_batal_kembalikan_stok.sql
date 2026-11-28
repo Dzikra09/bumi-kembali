@@ -1,101 +1,108 @@
 -- db/tests/003_batal_kembalikan_stok.sql
--- Skenario: trigger mengembalikan jumlah_tersisa setelah transaksi
---           yang berstatus Dikonfirmasi dibatalkan.
+-- Skenario: trigger AFTER UPDATE mengembalikan jumlah_tersisa setelah transaksi
+--           yang berstatus Dikonfirmasi dibatalkan (BR-16).
 -- Semua operasi dibungkus BEGIN/ROLLBACK agar tidak mengubah data dev.
 
 BEGIN;
 
 DO $$
 DECLARE
-  v_pemasok_id    UUID;
-  v_penerima_id   UUID;
-  v_barang_id     UUID;
-  v_transaksi_id  UUID;
-  v_stok_awal     INT := 15;
-  v_jumlah_pesan  INT := 10;
-  v_stok_sesudah_konfirmasi INT;
-  v_stok_sesudah_batal      INT;
+  v_pemasok_id              integer;
+  v_penerima_id             integer;
+  v_barang_id               varchar(15);
+  v_transaksi_id            integer;
+  v_stok_awal               numeric(8,2) := 15;
+  v_jumlah_pesan            numeric(8,2) := 10;
+  v_hasil_proc              varchar;
+  v_stok_sesudah_konfirmasi numeric(8,2);
+  v_stok_sesudah_batal      numeric(8,2);
 BEGIN
   -- ------------------------------------------------------------------ setup
-  INSERT INTO akun (nama_lengkap, email, password_hash, peran, aktif)
-  VALUES ('Uji Pemasok Batal', 'pemasok.batal@test.invalid', 'x', 'Pemasok', TRUE)
-  RETURNING id INTO v_pemasok_id;
-
-  INSERT INTO akun (nama_lengkap, email, password_hash, peran, aktif)
-  VALUES ('Uji Penerima Batal', 'penerima.batal@test.invalid', 'x', 'Penerima', TRUE)
-  RETURNING id INTO v_penerima_id;
-
   INSERT INTO pemasok (
-    aktif_id, nama_usaha, jenis_entitas,
-    latitude, longitude, alamat, kota, provinsi
+    nama, tipe_pemasok, email, password_hash, kontak,
+    alamat, area_tampil, latitude, longitude, titik_serah_terima,
+    status_v3, aktif, persetujuan_privasi_pada
   ) VALUES (
-    v_pemasok_id, 'Pemasok Uji Batal', 'Perorangan',
-    -6.2, 106.8, 'Jl. Batal 1', 'Jakarta', 'DKI Jakarta'
-  );
+    'Pemasok Uji Batal', 'Usaha'::tipe_pemasok_t, 'pemasok.batal@test.invalid', 'hash_dummy',
+    '6281234567921', 'Jl. Batal 1, Jakarta', 'Gambir, Jakarta',
+    -6.200000, 106.800000, 'Pos Keamanan Barat',
+    'Tidak Berlaku'::status_v3_t, true, now()
+  )
+  RETURNING id_pemasok INTO v_pemasok_id;
 
   INSERT INTO penerima (
-    aktif_id, nama_organisasi, jenis_penerima,
-    latitude, longitude, alamat, kota, provinsi
+    nama, email, password_hash, kontak,
+    alamat, latitude, longitude, jenis_tujuan,
+    status_verifikasi, aktif, persetujuan_privasi_pada
   ) VALUES (
-    v_penerima_id, 'Penerima Uji Batal', 'Panti Asuhan',
-    -6.3, 106.9, 'Jl. Batal 2', 'Jakarta', 'DKI Jakarta'
-  );
+    'Penerima Uji Batal', 'penerima.batal@test.invalid', 'hash_dummy',
+    '6281234567922', 'Jl. Batal 2, Jakarta',
+    -6.300000, 106.900000, 'Ternak'::jenis_tujuan_t,
+    'Terverifikasi'::status_v1_t, true, now()
+  )
+  RETURNING id_penerima INTO v_penerima_id;
 
   -- ------------------------------------------------------------------ barang
   INSERT INTO barang (
-    pemasok_id, nama, satuan, jumlah_tersedia, jumlah_tersisa,
-    batas_waktu, kategori
+    id_pemasok, nama_barang, kategori, peruntukan, asal_sisa,
+    foto_url, deklarasi_aman, jumlah_awal, jumlah_tersisa,
+    jam_ambil_mulai, jam_ambil_selesai
   ) VALUES (
     v_pemasok_id,
-    'Minyak Goreng Uji Batal',
-    'liter',
+    'Roti Tawar Uji Batal',
+    'Makanan Kering'::kategori_t,
+    'Pakan'::peruntukan_t,
+    'Belum Disajikan'::asal_sisa_t,
+    'uji/batal.jpg',
+    true,
     v_stok_awal,
     v_stok_awal,
-    NOW() + INTERVAL '7 days',
-    'Bahan Pokok'
+    now() + interval '10 minutes',
+    now() + interval '4 hours'
   )
-  RETURNING id INTO v_barang_id;
+  RETURNING id_barang INTO v_barang_id;
+
+  UPDATE barang
+     SET status_barang = 'Tersedia'::status_barang_t,
+         status_verifikasi = 'Disetujui'::status_v2_t
+   WHERE id_barang = v_barang_id;
 
   -- ------------------------------------------------------------------ transaksi + konfirmasi
   INSERT INTO transaksi (
-    barang_id, pemasok_id, penerima_id,
-    jumlah_diminta, status
+    id_barang, id_penerima, jumlah_dipesan
   ) VALUES (
-    v_barang_id, v_pemasok_id, v_penerima_id,
-    v_jumlah_pesan, 'Menunggu'
+    v_barang_id, v_penerima_id, v_jumlah_pesan
   )
-  RETURNING id INTO v_transaksi_id;
+  RETURNING id_transaksi INTO v_transaksi_id;
 
-  -- Konfirmasi → stok berkurang
-  CALL sp_konfirmasi_transaksi(v_transaksi_id, v_pemasok_id);
+  CALL sp_konfirmasi_transaksi(v_transaksi_id, v_pemasok_id, v_hasil_proc);
 
   SELECT jumlah_tersisa INTO v_stok_sesudah_konfirmasi
-    FROM barang WHERE id = v_barang_id;
+    FROM barang
+   WHERE id_barang = v_barang_id;
 
-  RAISE NOTICE 'Sesudah konfirmasi: jumlah_tersisa = %', v_stok_sesudah_konfirmasi;
-  ASSERT v_stok_sesudah_konfirmasi = v_stok_awal - v_jumlah_pesan,
+  ASSERT v_hasil_proc = 'OK' AND v_stok_sesudah_konfirmasi = v_stok_awal - v_jumlah_pesan,
     'Stok sesudah konfirmasi tidak sesuai';
 
   -- ------------------------------------------------------------------ pembatalan
-  -- Batalkan transaksi yang sudah dikonfirmasi
-  -- Trigger AFTER UPDATE seharusnya mengembalikan jumlah_tersisa
+  -- Set pelaku lokal (System_Design §7.3) lalu batalkan transaksi Dikonfirmasi
+  PERFORM set_config('bk.pelaku', 'Penerima', true);
+
   UPDATE transaksi
-     SET status = 'Dibatalkan'
-   WHERE id = v_transaksi_id;
+     SET status = 'Dibatalkan'::status_transaksi_t
+   WHERE id_transaksi = v_transaksi_id;
 
   SELECT jumlah_tersisa INTO v_stok_sesudah_batal
-    FROM barang WHERE id = v_barang_id;
-
-  RAISE NOTICE 'Sesudah dibatalkan: jumlah_tersisa = %', v_stok_sesudah_batal;
+    FROM barang
+   WHERE id_barang = v_barang_id;
 
   IF v_stok_sesudah_batal = v_stok_awal THEN
-    RAISE NOTICE 'LULUS: jumlah_tersisa kembali ke % setelah pembatalan', v_stok_awal;
+    RAISE NOTICE 'LULUS: jumlah_tersisa berkurang ke % saat konfirmasi dan kembali ke % setelah dibatalkan',
+      v_stok_sesudah_konfirmasi, v_stok_sesudah_batal;
   ELSE
-    RAISE EXCEPTION
-      'GAGAL: jumlah_tersisa = %, seharusnya % (stok awal)',
+    RAISE EXCEPTION 'GAGAL: jumlah_tersisa = %, seharusnya % (stok awal)',
       v_stok_sesudah_batal, v_stok_awal;
   END IF;
-
 END;
 $$;
 

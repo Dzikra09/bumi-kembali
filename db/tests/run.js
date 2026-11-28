@@ -15,6 +15,13 @@
 
 const path = require('path');
 const fs   = require('fs');
+
+// Pastikan node_modules di backend/ dapat ditemukan baik saat dijalankan dari root maupun backend/
+const backendNodeModules = path.resolve(__dirname, '../../backend/node_modules');
+if (!module.paths.includes(backendNodeModules)) {
+  module.paths.push(backendNodeModules);
+}
+
 const { Client } = require('pg');
 
 // Muat .env dari backend/ (relatif terhadap db/tests/run.js → ../../backend/.env)
@@ -48,14 +55,27 @@ function ambilFileSql() {
 async function jalankanSatu(client, filePath) {
   const nama = path.basename(filePath);
   const sql  = fs.readFileSync(filePath, 'utf8');
+  const daftarNotice = [];
+  const penanganNotice = (msg) => {
+    if (msg?.message) daftarNotice.push(msg.message);
+  };
+
+  client.on('notice', penanganNotice);
   try {
     await client.query(sql);
     console.log(`  ✔ LULUS  ${nama}`);
+    for (const n of daftarNotice) {
+      console.log(`      ${n}`);
+    }
     return true;
   } catch (err) {
+    // Pastikan transaksi yang gagal selalu di-ROLLBACK agar skenario berikutnya tidak terblokir
+    await client.query('ROLLBACK').catch(() => {});
     console.error(`  ✖ GAGAL  ${nama}`);
     console.error(`    ${err.message.split('\n')[0]}`);
     return false;
+  } finally {
+    client.off('notice', penanganNotice);
   }
 }
 
