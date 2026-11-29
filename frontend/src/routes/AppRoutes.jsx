@@ -3,7 +3,8 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import { RequireAuth, RequireRole } from '../core/auth';
 import { DaftarPage, MasukPage } from '../features/auth';
 import { ProfilPage } from '../features/akun';
-import { UnggahBarangPage, BarangSayaPage } from '../features/barang';
+import { BarangSayaPage, UnggahBarangPage } from '../features/barang';
+import { DashboardPemasokPage } from '../features/dashboard';
 import { PesananMasukPage } from '../features/pesanan';
 import { PlaceholderPage } from './PlaceholderPage';
 
@@ -44,16 +45,7 @@ export function AppRoutes() {
       {/* 2. Rute Pemasok */}
       <Route element={<RequireAuth />}>
         <Route element={<RequireRole peranDiizinkan={['Pemasok']} />}>
-          <Route
-            path="/pemasok"
-            element={
-              <PlaceholderPage
-                judul="Dashboard Pemasok"
-                kelompok="Pemasok"
-                keterangan="Segera Hadir — Ringkasan dan grafik limbah terolah per bulan."
-              />
-            }
-          />
+          <Route path="/pemasok" element={<DashboardPemasokPage />} />
           <Route path="/pemasok/unggah" element={<UnggahBarangPage />} />
           <Route path="/pemasok/barang" element={<BarangSayaPage />} />
           <Route path="/pemasok/pesanan" element={<PesananMasukPage />} />
