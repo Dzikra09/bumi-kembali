@@ -2,9 +2,10 @@
 
 /**
  * src/services/dashboard/dashboardService.js
- * Logika bisnis dashboard Pemasok.
- * Seluruh agregasi limbah terolah memakai view PostgreSQL `v_limbah_terolah`
- * lewat sequelize.query (zona waktu Asia/Jakarta / WIB sesuai BR-17).
+ * Logika bisnis dashboard Pemasok dan Penerima.
+ * Seluruh agregasi limbah memakai view PostgreSQL `v_limbah_terolah` dan
+ * `v_limbah_diterima` lewat sequelize.query (zona waktu Asia/Jakarta / WIB sesuai BR-17).
+ * Tanpa estimasi nilai Rupiah dalam bentuk apa pun (D-40).
  */
 
 const { QueryTypes } = require('sequelize');
@@ -243,6 +244,111 @@ async function ambilDashboardPemasok(akun, query) {
     };
 }
 
+/**
+ * GET /api/dashboard/penerima
+ * Mengembalikan ringkasan pesanan aktif (Diajukan + Dikonfirmasi), total kilogram
+ * diterima (hanya Selesai via `v_limbah_diterima`), deret bulanan WIB untuk grafik,
+ * serta penanda `kosong` (System_Design.md Bagian 6.12, 8.3, BR-17, D-40).
+ */
+async function ambilDashboardPenerima(akun, query) {
+    const idPenerima = akun.id;
+    const rentang = await selesaikanRentangBulan(query);
+
+    const replacements = {
+        idPenerima,
+        dariTanggal  : rentang.dariTanggal,
+        sampaiTanggal: rentang.sampaiTanggal,
+    };
+
+    const [barisRingkasan, barisTotalPeriode, barisDeret] = await Promise.all([
+        sequelize.query(
+            `SELECT
+                (
+                    SELECT COUNT(*)::int
+                    FROM transaksi t
+                    WHERE t.id_penerima = :idPenerima
+                      AND t.status = 'Diajukan'::status_transaksi_t
+                ) AS pesanan_diajukan,
+                (
+                    SELECT COUNT(*)::int
+                    FROM transaksi t
+                    WHERE t.id_penerima = :idPenerima
+                      AND t.status = 'Dikonfirmasi'::status_transaksi_t
+                ) AS pesanan_dikonfirmasi,
+                (
+                    SELECT COALESCE(SUM(v.total_kg), 0)::numeric(12,2)
+                    FROM v_limbah_diterima v
+                    WHERE v.id_penerima = :idPenerima
+                ) AS total_kg_diterima`,
+            {
+                replacements: { idPenerima },
+                type: QueryTypes.SELECT,
+            }
+        ),
+        sequelize.query(
+            `SELECT
+                COALESCE(SUM(v.total_kg), 0)::numeric(12,2) AS total_kg_periode,
+                (COALESCE(SUM(v.total_kg), 0) = 0) AS kosong
+             FROM v_limbah_diterima v
+             WHERE v.id_penerima = :idPenerima
+               AND v.bulan BETWEEN :dariTanggal::date AND :sampaiTanggal::date`,
+            {
+                replacements,
+                type: QueryTypes.SELECT,
+            }
+        ),
+        sequelize.query(
+            `WITH deret_bulan AS (
+                SELECT generate_series(
+                    :dariTanggal::date,
+                    :sampaiTanggal::date,
+                    interval '1 month'
+                )::date AS bulan
+            )
+            SELECT
+                to_char(d.bulan, 'YYYY-MM') AS bulan,
+                COALESCE(SUM(v.total_kg), 0)::numeric(12,2) AS total_kg,
+                COALESCE(SUM(v.jumlah_pesanan), 0)::int AS jumlah_pesanan
+            FROM deret_bulan d
+            LEFT JOIN v_limbah_diterima v
+                   ON v.bulan = d.bulan
+                  AND v.id_penerima = :idPenerima
+            GROUP BY d.bulan
+            ORDER BY d.bulan ASC`,
+            {
+                replacements,
+                type: QueryTypes.SELECT,
+            }
+        ),
+    ]);
+
+    const ringkasan = barisRingkasan[0] || {};
+    const totalPeriode = barisTotalPeriode[0] || {};
+    const pesananDiajukan = Number(ringkasan.pesanan_diajukan ?? 0);
+    const pesananDikonfirmasi = Number(ringkasan.pesanan_dikonfirmasi ?? 0);
+
+    return {
+        periode: {
+            dari  : rentang.dari,
+            sampai: rentang.sampai,
+        },
+        ringkasan: {
+            pesanan_aktif       : pesananDiajukan + pesananDikonfirmasi,
+            pesanan_diajukan    : pesananDiajukan,
+            pesanan_dikonfirmasi: pesananDikonfirmasi,
+            total_kg_diterima   : Number(ringkasan.total_kg_diterima ?? 0),
+            total_kg_periode    : Number(totalPeriode.total_kg_periode ?? 0),
+        },
+        grafik: barisDeret.map((baris) => ({
+            bulan         : baris.bulan,
+            total_kg      : Number(baris.total_kg ?? 0),
+            jumlah_pesanan: Number(baris.jumlah_pesanan ?? 0),
+        })),
+        kosong: Boolean(totalPeriode.kosong ?? true),
+    };
+}
+
 module.exports = {
     ambilDashboardPemasok,
+    ambilDashboardPenerima,
 };
