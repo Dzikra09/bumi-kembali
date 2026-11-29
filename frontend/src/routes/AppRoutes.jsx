@@ -3,6 +3,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import { RequireAuth, RequireRole } from '../core/auth';
 import { DaftarPage, MasukPage } from '../features/auth';
 import { ProfilPage } from '../features/akun';
+import { UnggahBarangPage, BarangSayaPage } from '../features/barang';
 import { PlaceholderPage } from './PlaceholderPage';
 
 /**
@@ -52,26 +53,8 @@ export function AppRoutes() {
               />
             }
           />
-          <Route
-            path="/pemasok/unggah"
-            element={
-              <PlaceholderPage
-                judul="Unggah Barang Baru"
-                kelompok="Pemasok"
-                keterangan="Segera Hadir — Form unggah barang sisa pangan."
-              />
-            }
-          />
-          <Route
-            path="/pemasok/barang"
-            element={
-              <PlaceholderPage
-                judul="Barang Saya"
-                kelompok="Pemasok"
-                keterangan="Segera Hadir — Daftar barang milik Pemasok, status, dan sisa stok."
-              />
-            }
-          />
+          <Route path="/pemasok/unggah" element={<UnggahBarangPage />} />
+          <Route path="/pemasok/barang" element={<BarangSayaPage />} />
           <Route
             path="/pemasok/pesanan"
             element={
