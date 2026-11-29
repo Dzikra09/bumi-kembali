@@ -106,7 +106,11 @@ async function buatSignedUrlFotoAman(pathBerkas, dihapusPada) {
     if (!pathBerkas || dihapusPada) {
         return null;
     }
-    return buatUrlBertandaTangan(BUCKET_FOTO_BARANG, pathBerkas);
+    try {
+        return await buatUrlBertandaTangan(BUCKET_FOTO_BARANG, pathBerkas);
+    } catch {
+        return null;
+    }
 }
 
 /**
