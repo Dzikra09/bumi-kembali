@@ -6,7 +6,7 @@ import { ProfilPage } from '../features/akun';
 import { BarangSayaPage, UnggahBarangPage } from '../features/barang';
 import { DashboardPemasokPage } from '../features/dashboard';
 import { KatalogPage, DetailBarangPage } from '../features/katalog';
-import { PesananMasukPage } from '../features/pesanan';
+import { PesananMasukPage, PesananSayaPage } from '../features/pesanan';
 import { PlaceholderPage } from './PlaceholderPage';
 
 /**
@@ -67,16 +67,7 @@ export function AppRoutes() {
           />
           <Route path="/penerima/katalog" element={<KatalogPage />} />
           <Route path="/penerima/katalog/:id" element={<DetailBarangPage />} />
-          <Route
-            path="/penerima/pesanan"
-            element={
-              <PlaceholderPage
-                judul="Pesanan Saya"
-                kelompok="Penerima"
-                keterangan="Segera Hadir — Status pesanan dan kontak serah terima via WhatsApp."
-              />
-            }
-          />
+          <Route path="/penerima/pesanan" element={<PesananSayaPage />} />
           <Route path="/penerima/profil" element={<ProfilPage />} />
         </Route>
 

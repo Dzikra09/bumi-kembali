@@ -40,3 +40,22 @@ export async function selesaikanPesanan(idTransaksi) {
   const res = await api.post(`/pesanan/${encodeURIComponent(idTransaksi)}/selesai`);
   return res.data.data;
 }
+
+export async function ambilPesananSaya({ status = '', halaman = 1, perHalaman = 20 } = {}) {
+  const params = { halaman, per_halaman: perHalaman };
+  if (status) {
+    params.status = status;
+  }
+  const res = await api.get('/pesanan/saya', { params });
+  return {
+    items: res.data.data || [],
+    meta: res.data.meta || { halaman: 1, per_halaman: perHalaman, total: 0 },
+  };
+}
+
+export async function batalkanPesananPenerima({ idTransaksi, alasan = '' }) {
+  const alasanBersih = typeof alasan === 'string' ? alasan.trim() : '';
+  const body = alasanBersih ? { alasan: alasanBersih } : {};
+  const res = await api.post(`/pesanan/${encodeURIComponent(idTransaksi)}/batal`, body);
+  return res.data.data;
+}
