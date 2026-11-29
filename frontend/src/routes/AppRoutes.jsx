@@ -5,6 +5,7 @@ import { DaftarPage, MasukPage } from '../features/auth';
 import { ProfilPage } from '../features/akun';
 import { BarangSayaPage, UnggahBarangPage } from '../features/barang';
 import { DashboardPemasokPage } from '../features/dashboard';
+import { KatalogPage, DetailBarangPage } from '../features/katalog';
 import { PesananMasukPage } from '../features/pesanan';
 import { PlaceholderPage } from './PlaceholderPage';
 
@@ -64,26 +65,8 @@ export function AppRoutes() {
               />
             }
           />
-          <Route
-            path="/penerima/katalog"
-            element={
-              <PlaceholderPage
-                judul="Katalog Barang"
-                kelompok="Penerima"
-                keterangan="Segera Hadir — Pencarian, penyaringan, dan pengurutan barang tersedia."
-              />
-            }
-          />
-          <Route
-            path="/penerima/katalog/:id"
-            element={
-              <PlaceholderPage
-                judul="Detail Barang"
-                kelompok="Penerima"
-                keterangan="Segera Hadir — Rincian barang, peringatan keamanan, dan form pesan."
-              />
-            }
-          />
+          <Route path="/penerima/katalog" element={<KatalogPage />} />
+          <Route path="/penerima/katalog/:id" element={<DetailBarangPage />} />
           <Route
             path="/penerima/pesanan"
             element={
