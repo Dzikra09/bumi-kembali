@@ -147,12 +147,21 @@ async function buatUrlBertandaTangan(bucket, pathBerkas, masaBerlakuDetik = MASA
         .from(bucket)
         .createSignedUrl(pathBersih, masaBerlakuDetik);
 
-    if (error || !data?.signedUrl) {
+    // Jika objek tidak ditemukan di Storage (file terhapus atau path tidak valid),
+    // kembalikan null agar pemanggil bisa menampilkan placeholder, bukan lempar 500.
+    if (error) {
+        const pesanError = error.message || '';
+        if (pesanError.includes('Object not found') || pesanError.includes('not found')) {
+            return null;
+        }
         throw new AppError(
             'KESALAHAN_SERVER',
             500,
-            `Gagal membuat signed URL: ${error ? error.message : 'signedUrl kosong'}`
+            `Gagal membuat signed URL: ${pesanError}`
         );
+    }
+    if (!data?.signedUrl) {
+        return null;
     }
 
     return data.signedUrl;
