@@ -7,6 +7,10 @@ import { BarangSayaPage, UnggahBarangPage } from '../features/barang';
 import { DashboardPemasokPage, DashboardPenerimaPage } from '../features/dashboard';
 import { KatalogPage, DetailBarangPage } from '../features/katalog';
 import { PesananMasukPage, PesananSayaPage } from '../features/pesanan';
+import {
+  AntreanVerifikasiPage,
+  DetailVerifikasiAkunPage,
+} from '../features/verifikasi';
 import { PlaceholderPage } from './PlaceholderPage';
 
 /**
@@ -79,15 +83,10 @@ export function AppRoutes() {
               />
             }
           />
+          <Route path="/admin/verifikasi/akun" element={<AntreanVerifikasiPage />} />
           <Route
-            path="/admin/verifikasi/akun"
-            element={
-              <PlaceholderPage
-                judul="Verifikasi Akun (V1 & V3)"
-                kelompok="Admin"
-                keterangan="Segera Hadir — Antrean verifikasi Penerima V1 dan Pemasok Institusi V3."
-              />
-            }
+            path="/admin/verifikasi/akun/:peran/:id"
+            element={<DetailVerifikasiAkunPage />}
           />
           <Route
             path="/admin/verifikasi/barang"
