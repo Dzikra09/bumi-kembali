@@ -1,0 +1,357 @@
+import React, { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  AlertCircle,
+  ArrowRight,
+  Building2,
+  Clock,
+  RefreshCw,
+  Search,
+  ShieldCheck,
+  UserCheck,
+} from 'lucide-react';
+import { Badge, Button, Card, Pagination } from '../../../components';
+import { formatTanggalWaktuWIB } from '../../../core/utils';
+import { LayoutAdmin } from '../components/LayoutAdmin';
+import { TAB_ANTREAN_AKUN, peranUrlDariItemAntrean } from '../constants';
+import { ambilPesanGalatVerifikasi, useAntreanVerifikasi } from '../hooks/useVerifikasiApi';
+
+const PER_HALAMAN = 20;
+
+/**
+ * Halaman Antrean Verifikasi Akun Admin (/admin/verifikasi/akun) untuk V1 & V3.
+ * Tata letak menyelaraskan referensi-ui/Admin-Verifikasi akun pemasokpenerima.png
+ * dengan aturan Design_System.md Bagian 7 & 8 serta D-37 (TANPA checkbox pilih banyak
+ * dan TANPA persetujuan massal — satu akun per aksi).
+ */
+export function AntreanVerifikasiPage() {
+  const [jenisAktif, setJenisAktif] = useState('V1');
+  const [halaman, setHalaman] = useState(1);
+  const [kataKunci, setKataKunci] = useState('');
+
+  const {
+    data,
+    isLoading,
+    isFetching,
+    isError,
+    error,
+    refetch,
+  } = useAntreanVerifikasi({
+    jenis: jenisAktif,
+    halaman,
+    perHalaman: PER_HALAMAN,
+  });
+
+  const configTabAktif =
+    TAB_ANTREAN_AKUN.find((t) => t.jenis === jenisAktif) || TAB_ANTREAN_AKUN[0];
+
+  const itemsDariServer = useMemo(() => data?.items || [], [data?.items]);
+  const meta = data?.meta || { halaman: 1, per_halaman: PER_HALAMAN, total: 0 };
+  const totalHalaman = Math.max(
+    1,
+    Math.ceil((meta.total || 0) / (meta.per_halaman || PER_HALAMAN))
+  );
+
+  // Urutan dari server sudah paling lama menunggu; pertahankan urutan tsb di sisi klien
+  const itemsTerurut = useMemo(() => {
+    const salinan = [...itemsDariServer];
+    salinan.sort((a, b) => {
+      const tA = a?.tanggal_pengajuan ? new Date(a.tanggal_pengajuan).getTime() : 0;
+      const tB = b?.tanggal_pengajuan ? new Date(b.tanggal_pengajuan).getTime() : 0;
+      return tA - tB;
+    });
+
+    const q = kataKunci.trim().toLowerCase();
+    if (!q) return salinan;
+
+    return salinan.filter((item) => {
+      const nama = String(item.nama_objek || '').toLowerCase();
+      const id = String(item.id_objek || '').toLowerCase();
+      return nama.includes(q) || id.includes(q);
+    });
+  }, [itemsDariServer, kataKunci]);
+
+  const infoGalat = isError ? ambilPesanGalatVerifikasi(error) : null;
+
+  function pilihTab(jenisBaru) {
+    setJenisAktif(jenisBaru);
+    setHalaman(1);
+    setKataKunci('');
+  }
+
+  return (
+    <LayoutAdmin>
+      <div className="flex flex-col gap-6">
+        {/* Header Halaman (selaras referensi-ui) */}
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex flex-col gap-1">
+            <div className="inline-flex items-center gap-1.5 text-[12px] leading-[16px] font-semibold uppercase tracking-wide text-hijau-700">
+              <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>Protokol Kurasi Akun</span>
+            </div>
+            <h1 className="text-[28px] leading-[36px] md:text-[36px] md:leading-[44px] font-bold text-teks-900">
+              Verifikasi Legalitas &amp; Kelayakan Akun
+            </h1>
+            <p className="text-[16px] leading-[24px] text-teks-600 max-w-2xl">
+              Tinjau bukti kegiatan Penerima (V1) dan bukti legitimasi Pemasok Institusi (V3)
+              secara individual sebelum akses transaksi dibuka.
+            </p>
+          </div>
+
+          <Button
+            varian="garis"
+            onClick={() => refetch()}
+            disabled={isFetching}
+          >
+            <RefreshCw
+              className={`w-4 h-4 ${isFetching ? 'animate-spin' : ''}`}
+              aria-hidden="true"
+            />
+            <span>Perbarui Antrean</span>
+          </Button>
+        </div>
+
+        {/* Tab Pemilih Antrean V1 & V3 */}
+        <div
+          role="tablist"
+          aria-label="Jenis antrean verifikasi akun"
+          className="inline-flex flex-wrap items-center gap-2 p-1.5 rounded-besar bg-krem-100 border border-krem-200 w-fit"
+        >
+          {TAB_ANTREAN_AKUN.map((tab) => {
+            const aktif = jenisAktif === tab.jenis;
+            const IkonTab = tab.jenis === 'V1' ? UserCheck : Building2;
+            return (
+              <button
+                key={tab.jenis}
+                type="button"
+                role="tab"
+                aria-selected={aktif}
+                onClick={() => pilihTab(tab.jenis)}
+                className={[
+                  'inline-flex items-center gap-2 min-h-[44px] px-4 rounded-sedang text-[16px] leading-[24px] font-semibold transition-colors',
+                  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-hijau-500',
+                  aktif
+                    ? 'bg-white text-hijau-700 shadow-elevasi-1 border border-krem-200'
+                    : 'text-teks-600 hover:text-teks-900',
+                ].join(' ')}
+              >
+                <IkonTab className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>{tab.label}</span>
+                {aktif && !isLoading && !isError ? (
+                  <span className="rounded-full bg-oranye-100 text-oranye-700 px-2.5 py-0.5 text-[12px] leading-[16px] font-semibold tabular-nums">
+                    {meta.total} Menunggu
+                  </span>
+                ) : null}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Bar Pencarian & Info Urutan */}
+        <Card className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="relative flex-1 max-w-xl">
+            <Search
+              className="w-5 h-5 text-teks-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={kataKunci}
+              onChange={(e) => setKataKunci(e.target.value)}
+              placeholder="Cari nama akun atau nomor ID di halaman ini..."
+              aria-label="Cari nama akun pada antrean"
+              className="w-full min-h-[44px] pl-11 pr-4 py-2 rounded-kecil bg-krem-100 text-[16px] leading-[24px] text-teks-900 placeholder:text-teks-400 border border-krem-200 focus:outline-none focus:ring-2 focus:ring-hijau-500"
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 text-[14px] leading-[20px] text-teks-600">
+            <span className="inline-flex items-center gap-1.5 rounded-kecil bg-krem-100 px-3 py-2 border border-krem-200">
+              <Clock className="w-4 h-4 text-hijau-700 shrink-0" aria-hidden="true" />
+              <span>Urutan: Antrean Terlama Menunggu</span>
+            </span>
+            <span className="tabular-nums">
+              Menampilkan{' '}
+              <strong className="font-semibold text-teks-900">
+                {itemsTerurut.length}
+              </strong>{' '}
+              {kataKunci.trim() ? 'hasil cocok' : `dari ${meta.total} antrean`}
+            </span>
+          </div>
+        </Card>
+
+        {/* Konten Antrean */}
+        {isLoading ? (
+          <Card className="animate-pulse flex flex-col gap-3">
+            {[1, 2, 3, 4].map((idx) => (
+              <div key={idx} className="h-16 rounded-kecil bg-krem-100" />
+            ))}
+          </Card>
+        ) : isError ? (
+          <Card className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="flex items-start gap-3">
+              <AlertCircle className="w-5 h-5 text-merah-700 shrink-0 mt-0.5" aria-hidden="true" />
+              <div className="flex flex-col gap-1">
+                <p className="text-[16px] leading-[24px] font-semibold text-merah-700">
+                  {infoGalat?.pesan || 'Gagal memuat antrean verifikasi akun.'}
+                </p>
+                <p className="text-[14px] leading-[20px] text-teks-600">
+                  Pastikan server backend berjalan dan endpoint Admin telah tersedia.
+                </p>
+              </div>
+            </div>
+            <Button varian="sekunder" onClick={() => refetch()}>
+              Coba Lagi
+            </Button>
+          </Card>
+        ) : itemsTerurut.length === 0 ? (
+          <Card className="py-12 text-center flex flex-col items-center gap-3">
+            <ShieldCheck className="w-10 h-10 text-hijau-700" aria-hidden="true" />
+            <h2 className="text-[22px] leading-[30px] font-semibold text-teks-900">
+              {kataKunci.trim()
+                ? 'Tidak ada akun yang cocok dengan pencarian'
+                : `Antrean ${configTabAktif.label} kosong`}
+            </h2>
+            <p className="text-[16px] leading-[24px] text-teks-600 max-w-lg">
+              {kataKunci.trim()
+                ? 'Coba kata kunci lain atau hapus kata kunci pencarian.'
+                : `Saat ini tidak ada pengajuan ${configTabAktif.jenis} yang berstatus Menunggu Verifikasi.`}
+            </p>
+            {kataKunci.trim() ? (
+              <Button varian="garis" onClick={() => setKataKunci('')}>
+                Hapus Pencarian
+              </Button>
+            ) : null}
+          </Card>
+        ) : (
+          <div className="flex flex-col gap-4">
+            {/* Tabel Desktop (tanpa checkbox pilih banyak — D-37) */}
+            <Card className="hidden md:block overflow-x-auto p-0 md:p-0">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-krem-200 bg-krem-100 text-[12px] leading-[16px] font-semibold uppercase tracking-wide text-teks-600">
+                    <th className="px-5 py-3.5">ID &amp; Jenis</th>
+                    <th className="px-5 py-3.5">Nama Akun / Lembaga</th>
+                    <th className="px-5 py-3.5">Tanggal Pengajuan</th>
+                    <th className="px-5 py-3.5">Status</th>
+                    <th className="px-5 py-3.5">Catatan Terakhir</th>
+                    <th className="px-5 py-3.5 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-krem-200 text-[16px] leading-[24px]">
+                  {itemsTerurut.map((item) => {
+                    const peranUrl = peranUrlDariItemAntrean(item);
+                    const detailUrl = `/admin/verifikasi/akun/${peranUrl}/${encodeURIComponent(
+                      item.id_objek
+                    )}`;
+                    return (
+                      <tr
+                        key={`${item.jenis_antrian}-${item.id_objek}`}
+                        className="hover:bg-krem-50 transition-colors"
+                      >
+                        <td className="px-5 py-4 align-top whitespace-nowrap">
+                          <div className="flex flex-col">
+                            <span className="font-semibold text-teks-900 tabular-nums">
+                              #{item.id_objek}
+                            </span>
+                            <span className="text-[12px] leading-[16px] font-semibold text-hijau-700">
+                              {item.jenis_antrian} • {item.jenis_objek}
+                            </span>
+                          </div>
+                        </td>
+                        <td className="px-5 py-4 align-top font-semibold text-teks-900">
+                          {item.nama_objek}
+                        </td>
+                        <td className="px-5 py-4 align-top text-[14px] leading-[20px] text-teks-600 tabular-nums whitespace-nowrap">
+                          {item.tanggal_pengajuan
+                            ? `${formatTanggalWaktuWIB(item.tanggal_pengajuan)} WIB`
+                            : '-'}
+                        </td>
+                        <td className="px-5 py-4 align-top whitespace-nowrap">
+                          <Badge
+                            status="Menunggu Verifikasi"
+                            jenisEnum={configTabAktif.jenisEnumStatus}
+                          />
+                        </td>
+                        <td className="px-5 py-4 align-top text-[14px] leading-[20px] text-teks-600 max-w-xs">
+                          {item.catatan_terakhir || '-'}
+                        </td>
+                        <td className="px-5 py-4 align-top text-right whitespace-nowrap">
+                          <Link to={detailUrl}>
+                            <Button varian="sekunder">
+                              <span>Periksa</span>
+                              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                            </Button>
+                          </Link>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </Card>
+
+            {/* Daftar Kartu Mobile (<md, NFR-04) */}
+            <div className="md:hidden flex flex-col gap-3">
+              {itemsTerurut.map((item) => {
+                const peranUrl = peranUrlDariItemAntrean(item);
+                const detailUrl = `/admin/verifikasi/akun/${peranUrl}/${encodeURIComponent(
+                  item.id_objek
+                )}`;
+                return (
+                  <Card
+                    key={`${item.jenis_antrian}-${item.id_objek}`}
+                    className="flex flex-col gap-3"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <span className="text-[12px] leading-[16px] font-semibold text-hijau-700 tabular-nums">
+                          #{item.id_objek} • {item.jenis_antrian}
+                        </span>
+                        <h2 className="text-[18px] leading-[26px] font-semibold text-teks-900">
+                          {item.nama_objek}
+                        </h2>
+                      </div>
+                      <Badge
+                        status="Menunggu Verifikasi"
+                        jenisEnum={configTabAktif.jenisEnumStatus}
+                      />
+                    </div>
+
+                    <p className="text-[14px] leading-[20px] text-teks-600 tabular-nums">
+                      Diajukan:{' '}
+                      {item.tanggal_pengajuan
+                        ? `${formatTanggalWaktuWIB(item.tanggal_pengajuan)} WIB`
+                        : '-'}
+                    </p>
+
+                    {item.catatan_terakhir ? (
+                      <p className="rounded-kecil bg-krem-100 px-3 py-2 text-[14px] leading-[20px] text-teks-600">
+                        Catatan sebelumnya: {item.catatan_terakhir}
+                      </p>
+                    ) : null}
+
+                    <Link to={detailUrl}>
+                      <Button varian="sekunder" lebarPenuh>
+                        <span>Periksa &amp; Verifikasi</span>
+                        <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                      </Button>
+                    </Link>
+                  </Card>
+                );
+              })}
+            </div>
+
+            <Pagination
+              halamanAktif={meta.halaman || halaman}
+              totalHalaman={totalHalaman}
+              onPindahHalaman={(halBaru) => {
+                setHalaman(halBaru);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            />
+          </div>
+        )}
+      </div>
+    </LayoutAdmin>
+  );
+}

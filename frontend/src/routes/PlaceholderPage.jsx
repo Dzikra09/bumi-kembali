@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { Card, Badge, Button } from '../components';
 import { useAuth } from '../core/auth';
 import { LoncengNotifikasi } from '../features/notifikasi';
+import { LayoutAdmin } from '../features/verifikasi';
 
 const MENU_PUBLIK = [
   { jalur: '/', label: 'Beranda' },
@@ -22,6 +23,33 @@ const MENU_PERAN = [
 export function PlaceholderPage({ judul, keterangan, kelompok = 'Publik' }) {
   const lokasi = useLocation();
   const { sudahMasuk, pengguna, keluar } = useAuth();
+
+  const isiKartu = (
+    <Card className="max-w-2xl mx-auto">
+      <div className="flex flex-wrap items-center gap-3 mb-3">
+        <Badge status="Menunggu Verifikasi">Segera Hadir</Badge>
+        <span className="text-[14px] font-medium text-teks-600">
+          Kelompok Rute: {kelompok}
+        </span>
+      </div>
+
+      <h1 className="text-[28px] leading-[36px] font-bold text-hijau-700 mb-2">
+        {judul}
+      </h1>
+
+      <p className="text-[16px] leading-[24px] text-teks-600 mb-4">
+        {keterangan || 'Halaman fitur ini masih dalam pengembangan dan akan hadir pada tahap berikutnya.'}
+      </p>
+
+      <p className="text-[14px] leading-[20px] text-teks-400 tabular-nums">
+        Jalur aktif: <code className="text-teks-900">{lokasi.pathname}</code>
+      </p>
+    </Card>
+  );
+
+  if (kelompok === 'Admin') {
+    return <LayoutAdmin>{isiKartu}</LayoutAdmin>;
+  }
 
   return (
     <div className="min-h-screen bg-krem-50 text-teks-900">
@@ -103,28 +131,7 @@ export function PlaceholderPage({ judul, keterangan, kelompok = 'Publik' }) {
       </header>
 
       {/* Isi halaman placeholder */}
-      <main className="max-w-[1280px] mx-auto px-4 md:px-6 py-8">
-        <Card className="max-w-2xl mx-auto">
-          <div className="flex flex-wrap items-center gap-3 mb-3">
-            <Badge status="Menunggu Verifikasi">Segera Hadir</Badge>
-            <span className="text-[14px] font-medium text-teks-600">
-              Kelompok Rute: {kelompok}
-            </span>
-          </div>
-
-          <h1 className="text-[28px] leading-[36px] font-bold text-hijau-700 mb-2">
-            {judul}
-          </h1>
-
-          <p className="text-[16px] leading-[24px] text-teks-600 mb-4">
-            {keterangan || 'Halaman fitur ini masih dalam pengembangan dan akan hadir pada tahap berikutnya.'}
-          </p>
-
-          <p className="text-[14px] leading-[20px] text-teks-400 tabular-nums">
-            Jalur aktif: <code className="text-teks-900">{lokasi.pathname}</code>
-          </p>
-        </Card>
-      </main>
+      <main className="max-w-[1280px] mx-auto px-4 md:px-6 py-8">{isiKartu}</main>
     </div>
   );
 }

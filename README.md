@@ -53,7 +53,7 @@ Backend dan frontend saat ini masih berupa skeleton folder kosong. Instruksi len
 
 | Peran | Tipe / Status | Email | Kata Sandi |
 |---|---|---|---|
-| **Admin** | Administrator Sistem | `admin.uji@bumikembali.id` | `BumiKembali123!` |
+| **Admin** | Administrator Sistem | ``admin.uji@bumikembali.id`` | `BumiKembali123!` |
 | **Pemasok** | Usaha (`status_v3`: Tidak Berlaku) | `katering.berkah@bumikembali.id` | `BumiKembali123!` |
 | **Pemasok** | Institusi (`status_v3`: Terverifikasi) | `hotel.grandcipta@bumikembali.id` | `BumiKembali123!` |
 | **Penerima** | Ternak (`status_verifikasi`: Terverifikasi) | `peternak.mandiri@bumikembali.id` | `BumiKembali123!` |
