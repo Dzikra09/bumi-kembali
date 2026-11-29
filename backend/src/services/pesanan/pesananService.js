@@ -10,6 +10,10 @@
 const { QueryTypes } = require('sequelize');
 const sequelize = require('../../config/database');
 const AppError = require('../../utils/AppError');
+const {
+    BUCKET_FOTO_BARANG,
+    buatUrlBertandaTangan,
+} = require('../storageService');
 
 const DAFTAR_STATUS_TRANSAKSI = [
     'Diajukan',
@@ -18,6 +22,17 @@ const DAFTAR_STATUS_TRANSAKSI = [
     'Selesai',
     'Dibatalkan',
 ];
+
+async function buatSignedUrlFotoAman(pathBerkas, dihapusPada) {
+    if (!pathBerkas || dihapusPada) {
+        return null;
+    }
+    try {
+        return await buatUrlBertandaTangan(BUCKET_FOTO_BARANG, pathBerkas);
+    } catch {
+        return null;
+    }
+}
 
 // ---------------------------------------------------------------------------
 // Helper: petakan RAISE EXCEPTION P0001 ke AppError
@@ -75,6 +90,15 @@ async function pesananMasuk(akun, query) {
             t.id_barang,
             b.nama_barang    AS nama_barang,
             b.kategori,
+            b.foto_url       AS path_foto_barang,
+            (SELECT bf.dihapus_pada
+             FROM barang_foto bf
+             WHERE bf.id_barang = b.id_barang
+               AND bf.urutan = 1
+             LIMIT 1)        AS foto_utama_dihapus_pada,
+            b.jam_ambil_mulai,
+            b.jam_ambil_selesai,
+            b.titik_serah_terima,
             t.jumlah_dipesan,
             b.satuan,
             t.status,
@@ -111,8 +135,38 @@ async function pesananMasuk(akun, query) {
         sequelize.query(sqlHitung, { replacements, type: QueryTypes.SELECT }),
     ]);
 
+    const items = await Promise.all(
+        rows.map(async (baris) => {
+            const fotoUrl = await buatSignedUrlFotoAman(
+                baris.path_foto_barang,
+                baris.foto_utama_dihapus_pada
+            );
+            return {
+                id_transaksi          : baris.id_transaksi,
+                id_barang             : baris.id_barang,
+                nama_barang           : baris.nama_barang,
+                kategori              : baris.kategori,
+                foto_url              : fotoUrl,
+                jam_ambil_mulai       : baris.jam_ambil_mulai,
+                jam_ambil_selesai     : baris.jam_ambil_selesai,
+                titik_serah_terima    : baris.titik_serah_terima,
+                jumlah_dipesan        : Number(baris.jumlah_dipesan),
+                satuan                : baris.satuan,
+                status                : baris.status,
+                tanggal_pesan         : baris.tanggal_pesan,
+                tanggal_konfirmasi    : baris.tanggal_konfirmasi,
+                tanggal_selesai       : baris.tanggal_selesai,
+                alasan_penolakan      : baris.alasan_penolakan,
+                nama_penerima         : baris.nama_penerima,
+                jenis_tujuan_penerima : baris.jenis_tujuan_penerima,
+                jumlah_tersisa_barang : Number(baris.jumlah_tersisa_barang),
+                kontak_penerima       : baris.kontak_penerima,
+            };
+        })
+    );
+
     return {
-        items: rows,
+        items,
         meta : {
             halaman   : halamanReq,
             perHalaman,

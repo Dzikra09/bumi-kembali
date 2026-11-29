@@ -4,6 +4,7 @@ import { RequireAuth, RequireRole } from '../core/auth';
 import { DaftarPage, MasukPage } from '../features/auth';
 import { ProfilPage } from '../features/akun';
 import { UnggahBarangPage, BarangSayaPage } from '../features/barang';
+import { PesananMasukPage } from '../features/pesanan';
 import { PlaceholderPage } from './PlaceholderPage';
 
 /**
@@ -55,16 +56,7 @@ export function AppRoutes() {
           />
           <Route path="/pemasok/unggah" element={<UnggahBarangPage />} />
           <Route path="/pemasok/barang" element={<BarangSayaPage />} />
-          <Route
-            path="/pemasok/pesanan"
-            element={
-              <PlaceholderPage
-                judul="Pesanan Masuk"
-                kelompok="Pemasok"
-                keterangan="Segera Hadir — Konfirmasi, tolak, dan tandai pesanan selesai."
-              />
-            }
-          />
+          <Route path="/pemasok/pesanan" element={<PesananMasukPage />} />
           <Route path="/pemasok/profil" element={<ProfilPage />} />
         </Route>
 
