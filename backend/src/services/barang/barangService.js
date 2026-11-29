@@ -144,6 +144,9 @@ function bentukBarisBarang(baris, { fotoUrlBertandaTangan, daftarFoto } = {}) {
         jumlah_pesanan_diajukan: baris.jumlah_pesanan_diajukan !== undefined
             ? Number(baris.jumlah_pesanan_diajukan)
             : 0,
+        jumlah_pesanan_dikonfirmasi: baris.jumlah_pesanan_dikonfirmasi !== undefined
+            ? Number(baris.jumlah_pesanan_dikonfirmasi)
+            : 0,
     };
 
     if (daftarFoto !== undefined) {
@@ -341,6 +344,10 @@ async function daftarBarangPemasok(akun, query) {
                  FROM transaksi t
                  WHERE t.id_barang = b.id_barang
                    AND t.status = 'Diajukan') AS jumlah_pesanan_diajukan,
+                (SELECT COUNT(*)::int
+                 FROM transaksi t
+                 WHERE t.id_barang = b.id_barang
+                   AND t.status = 'Dikonfirmasi') AS jumlah_pesanan_dikonfirmasi,
                 (SELECT bf.dihapus_pada
                  FROM barang_foto bf
                  WHERE bf.id_barang = b.id_barang
