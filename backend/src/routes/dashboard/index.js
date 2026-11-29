@@ -15,4 +15,7 @@ const router = express.Router();
 // GET /api/dashboard/pemasok — ringkasan & grafik limbah terolah milik Pemasok
 router.get('/pemasok', authJwt, wajibPeran('Pemasok'), ctrl.ambilDashboardPemasok);
 
+// GET /api/dashboard/penerima — ringkasan & grafik limbah diterima milik Penerima
+router.get('/penerima', authJwt, wajibPeran('Penerima'), ctrl.ambilDashboardPenerima);
+
 module.exports = router;
