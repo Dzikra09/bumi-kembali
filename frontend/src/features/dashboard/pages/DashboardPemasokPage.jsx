@@ -6,24 +6,15 @@ import { useAuth } from '../../../core/auth';
 import { NavigasiPeran, useProfil } from '../../akun';
 import { GrafikLimbahTerolah } from '../components/GrafikLimbahTerolah';
 import {
+  bentukLabelRentang,
   formatAngkaKg,
   formatHariIniWIB,
-  formatLabelBulanSingkat,
   validasiRentangBulan,
 } from '../constants';
 import {
   ambilPesanGalatDashboard,
   useDashboardPemasok,
 } from '../hooks/useDashboardApi';
-
-function bentukLabelRentang(periode) {
-  if (!periode?.dari || !periode?.sampai) return '6 Bulan Terakhir';
-  const dariSingkat = formatLabelBulanSingkat(periode.dari, true);
-  const sampaiSingkat = formatLabelBulanSingkat(periode.sampai, true);
-  return periode.dari === periode.sampai
-    ? dariSingkat
-    : `${dariSingkat} – ${sampaiSingkat}`;
-}
 
 /**
  * Halaman Dashboard Pemasok (/pemasok).

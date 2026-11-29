@@ -117,3 +117,12 @@ export function validasiRentangBulan(dari, sampai) {
   }
   return '';
 }
+
+export function bentukLabelRentang(periode) {
+  if (!periode?.dari || !periode?.sampai) return '6 Bulan Terakhir';
+  const dariSingkat = formatLabelBulanSingkat(periode.dari, true);
+  const sampaiSingkat = formatLabelBulanSingkat(periode.sampai, true);
+  return periode.dari === periode.sampai
+    ? dariSingkat
+    : `${dariSingkat} – ${sampaiSingkat}`;
+}
