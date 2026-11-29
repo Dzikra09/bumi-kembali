@@ -11,6 +11,7 @@ const profilRoutes = require('./akun/profilRoutes');
 const barangRoutes = require('./barang');
 const pesananRoutes = require('./pesanan');
 const notifikasiRoutes = require('./notifikasi');
+const dashboardRoutes = require('./dashboard');
 const internalRoutes = require('./internalRoutes');
 
 const router = express.Router();
@@ -20,6 +21,7 @@ router.use('/profil', profilRoutes);
 router.use('/barang', barangRoutes);
 router.use('/pesanan', pesananRoutes);
 router.use('/notifikasi', notifikasiRoutes);
+router.use('/dashboard', dashboardRoutes);
 router.use('/internal', internalRoutes);
 
 module.exports = router;

@@ -1,0 +1,248 @@
+'use strict';
+
+/**
+ * src/services/dashboard/dashboardService.js
+ * Logika bisnis dashboard Pemasok.
+ * Seluruh agregasi limbah terolah memakai view PostgreSQL `v_limbah_terolah`
+ * lewat sequelize.query (zona waktu Asia/Jakarta / WIB sesuai BR-17).
+ */
+
+const { QueryTypes } = require('sequelize');
+const sequelize = require('../../config/database');
+const AppError = require('../../utils/AppError');
+
+const REGEX_TAHUN_BULAN = /^\d{4}-(0[1-9]|1[0-2])$/;
+const JUMLAH_BULAN_BAWAAN = 6;
+const MAKS_BULAN_RENTANG = 24;
+
+function buatGalatValidasi(detail) {
+    const err = new AppError('VALIDASI_GAGAL', 400);
+    err.detail = detail;
+    return err;
+}
+
+function parseTahunBulan(nilai, namaField) {
+    if (typeof nilai !== 'string' || !REGEX_TAHUN_BULAN.test(nilai.trim())) {
+        throw buatGalatValidasi([{
+            field: namaField,
+            pesan: `Parameter ${namaField} harus berformat YYYY-MM.`,
+        }]);
+    }
+
+    const [tahunStr, bulanStr] = nilai.trim().split('-');
+    return {
+        teks : `${tahunStr}-${bulanStr}`,
+        tahun: Number(tahunStr),
+        bulan: Number(bulanStr),
+    };
+}
+
+function geserBulan(tahun, bulan, deltaBulan) {
+    const totalBulan = tahun * 12 + (bulan - 1) + deltaBulan;
+    const tahunBaru = Math.floor(totalBulan / 12);
+    const bulanBaru = ((totalBulan % 12) + 12) % 12 + 1;
+    return `${String(tahunBaru).padStart(4, '0')}-${String(bulanBaru).padStart(2, '0')}`;
+}
+
+function hitungJumlahBulanInklusif(dariParsed, sampaiParsed) {
+    return (sampaiParsed.tahun - dariParsed.tahun) * 12
+        + (sampaiParsed.bulan - dariParsed.bulan)
+        + 1;
+}
+
+async function ambilBulanWibDariDb() {
+    const rows = await sequelize.query(
+        "SELECT to_char(date_trunc('month', now() AT TIME ZONE 'Asia/Jakarta'), 'YYYY-MM') AS bulan_wib",
+        { type: QueryTypes.SELECT }
+    );
+    return rows[0].bulan_wib;
+}
+
+/**
+ * Validasi dan normalisasi rentang bulan `dari` dan `sampai` (YYYY-MM).
+ * Bawaan: 6 bulan terakhir termasuk bulan WIB berjalan; maksimal 24 bulan
+ * (System_Design.md Bagian 6.12).
+ */
+async function selesaikanRentangBulan(query = {}) {
+    const dariMentah = typeof query.dari === 'string' && query.dari.trim() !== ''
+        ? query.dari.trim()
+        : null;
+    const sampaiMentah = typeof query.sampai === 'string' && query.sampai.trim() !== ''
+        ? query.sampai.trim()
+        : null;
+
+    let sampaiParsed;
+    if (sampaiMentah) {
+        sampaiParsed = parseTahunBulan(sampaiMentah, 'sampai');
+    } else {
+        const bulanWibSekarang = await ambilBulanWibDariDb();
+        sampaiParsed = parseTahunBulan(bulanWibSekarang, 'sampai');
+    }
+
+    let dariParsed;
+    if (dariMentah) {
+        dariParsed = parseTahunBulan(dariMentah, 'dari');
+    } else {
+        const dariBawaan = geserBulan(
+            sampaiParsed.tahun,
+            sampaiParsed.bulan,
+            -(JUMLAH_BULAN_BAWAAN - 1)
+        );
+        dariParsed = parseTahunBulan(dariBawaan, 'dari');
+    }
+
+    const jumlahBulan = hitungJumlahBulanInklusif(dariParsed, sampaiParsed);
+    if (jumlahBulan <= 0) {
+        throw buatGalatValidasi([{
+            field: 'dari',
+            pesan: 'Parameter dari tidak boleh lebih akhir daripada sampai.',
+        }]);
+    }
+    if (jumlahBulan > MAKS_BULAN_RENTANG) {
+        throw buatGalatValidasi([{
+            field: 'sampai',
+            pesan: `Rentang grafik maksimal ${MAKS_BULAN_RENTANG} bulan.`,
+        }]);
+    }
+
+    return {
+        dari         : dariParsed.teks,
+        sampai       : sampaiParsed.teks,
+        dariTanggal  : `${dariParsed.teks}-01`,
+        sampaiTanggal: `${sampaiParsed.teks}-01`,
+    };
+}
+
+/**
+ * GET /api/dashboard/pemasok
+ * Mengembalikan ringkasan operasional dan deret bulanan limbah terolah per kategori
+ * dari view `v_limbah_terolah` milik Pemasok yang sedang masuk.
+ */
+async function ambilDashboardPemasok(akun, query) {
+    const idPemasok = akun.id;
+    const rentang = await selesaikanRentangBulan(query);
+
+    const replacements = {
+        idPemasok,
+        dariTanggal  : rentang.dariTanggal,
+        sampaiTanggal: rentang.sampaiTanggal,
+    };
+
+    const [barisRingkasan, barisTotalPeriode, barisDeret] = await Promise.all([
+        sequelize.query(
+            `SELECT
+                (
+                    SELECT COUNT(*)::int
+                    FROM barang b
+                    WHERE b.id_pemasok = :idPemasok
+                      AND fn_status_efektif_barang(b.status_barang, b.batas_waktu) = 'Tersedia'::status_barang_t
+                ) AS komoditas_tersedia,
+                COALESCE(
+                    (
+                        SELECT json_agg(sub.nama_barang ORDER BY sub.tanggal_unggah DESC)
+                        FROM (
+                            SELECT b.nama_barang, b.tanggal_unggah
+                            FROM barang b
+                            WHERE b.id_pemasok = :idPemasok
+                              AND fn_status_efektif_barang(b.status_barang, b.batas_waktu) = 'Tersedia'::status_barang_t
+                            ORDER BY b.tanggal_unggah DESC
+                            LIMIT 4
+                        ) sub
+                    ),
+                    '[]'::json
+                ) AS contoh_komoditas_tersedia,
+                (
+                    SELECT COUNT(*)::int
+                    FROM transaksi t
+                    JOIN barang b ON b.id_barang = t.id_barang
+                    WHERE b.id_pemasok = :idPemasok
+                      AND t.status = 'Diajukan'::status_transaksi_t
+                ) AS pesanan_perlu_konfirmasi,
+                (
+                    SELECT COALESCE(SUM(v.total_kg), 0)::numeric(12,2)
+                    FROM v_limbah_terolah v
+                    WHERE v.id_pemasok = :idPemasok
+                ) AS total_kg_terkelola`,
+            {
+                replacements: { idPemasok },
+                type: QueryTypes.SELECT,
+            }
+        ),
+        sequelize.query(
+            `SELECT
+                COALESCE(SUM(v.total_kg) FILTER (WHERE v.kategori = 'Sayur Buah Daun'::kategori_t), 0)::numeric(12,2) AS sayur_buah_daun_kg,
+                COALESCE(SUM(v.total_kg) FILTER (WHERE v.kategori = 'Makanan Kering'::kategori_t), 0)::numeric(12,2) AS makanan_kering_kg,
+                COALESCE(SUM(v.total_kg) FILTER (WHERE v.kategori = 'Sisa Masakan'::kategori_t), 0)::numeric(12,2) AS sisa_masakan_kg,
+                COALESCE(SUM(v.total_kg), 0)::numeric(12,2) AS total_kg_periode,
+                (COALESCE(SUM(v.total_kg), 0) = 0) AS kosong
+             FROM v_limbah_terolah v
+             WHERE v.id_pemasok = :idPemasok
+               AND v.bulan BETWEEN :dariTanggal::date AND :sampaiTanggal::date`,
+            {
+                replacements,
+                type: QueryTypes.SELECT,
+            }
+        ),
+        sequelize.query(
+            `WITH deret_bulan AS (
+                SELECT generate_series(
+                    :dariTanggal::date,
+                    :sampaiTanggal::date,
+                    interval '1 month'
+                )::date AS bulan
+            )
+            SELECT
+                to_char(d.bulan, 'YYYY-MM') AS bulan,
+                COALESCE(SUM(v.total_kg) FILTER (WHERE v.kategori = 'Sayur Buah Daun'::kategori_t), 0)::numeric(12,2) AS sayur_buah_daun_kg,
+                COALESCE(SUM(v.total_kg) FILTER (WHERE v.kategori = 'Makanan Kering'::kategori_t), 0)::numeric(12,2) AS makanan_kering_kg,
+                COALESCE(SUM(v.total_kg) FILTER (WHERE v.kategori = 'Sisa Masakan'::kategori_t), 0)::numeric(12,2) AS sisa_masakan_kg,
+                COALESCE(SUM(v.total_kg), 0)::numeric(12,2) AS total_kg
+            FROM deret_bulan d
+            LEFT JOIN v_limbah_terolah v
+                   ON v.bulan = d.bulan
+                  AND v.id_pemasok = :idPemasok
+            GROUP BY d.bulan
+            ORDER BY d.bulan ASC`,
+            {
+                replacements,
+                type: QueryTypes.SELECT,
+            }
+        ),
+    ]);
+
+    const ringkasan = barisRingkasan[0] || {};
+    const totalPeriode = barisTotalPeriode[0] || {};
+
+    return {
+        periode: {
+            dari  : rentang.dari,
+            sampai: rentang.sampai,
+        },
+        ringkasan: {
+            komoditas_tersedia       : ringkasan.komoditas_tersedia ?? 0,
+            contoh_komoditas_tersedia: Array.isArray(ringkasan.contoh_komoditas_tersedia)
+                ? ringkasan.contoh_komoditas_tersedia
+                : [],
+            pesanan_perlu_konfirmasi : ringkasan.pesanan_perlu_konfirmasi ?? 0,
+            total_kg_terkelola       : Number(ringkasan.total_kg_terkelola ?? 0),
+            total_kg_periode         : Number(totalPeriode.total_kg_periode ?? 0),
+        },
+        total_per_kategori: {
+            'Sayur Buah Daun': Number(totalPeriode.sayur_buah_daun_kg ?? 0),
+            'Makanan Kering' : Number(totalPeriode.makanan_kering_kg ?? 0),
+            'Sisa Masakan'   : Number(totalPeriode.sisa_masakan_kg ?? 0),
+        },
+        grafik: barisDeret.map((baris) => ({
+            bulan            : baris.bulan,
+            'Sayur Buah Daun': Number(baris.sayur_buah_daun_kg ?? 0),
+            'Makanan Kering' : Number(baris.makanan_kering_kg ?? 0),
+            'Sisa Masakan'   : Number(baris.sisa_masakan_kg ?? 0),
+            total_kg         : Number(baris.total_kg ?? 0),
+        })),
+        kosong: Boolean(totalPeriode.kosong ?? true),
+    };
+}
+
+module.exports = {
+    ambilDashboardPemasok,
+};
