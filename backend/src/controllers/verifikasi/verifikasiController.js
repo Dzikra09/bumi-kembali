@@ -41,8 +41,28 @@ async function putuskanVerifikasiAkun(req, res, next) {
     }
 }
 
+async function ambilDetailBarang(req, res, next) {
+    try {
+        const data = await svc.ambilDetailBarangVerifikasi(req.params.id);
+        kirimSukses(res, data);
+    } catch (err) {
+        next(err);
+    }
+}
+
+async function putuskanVerifikasiBarang(req, res, next) {
+    try {
+        const data = await svc.putuskanVerifikasiBarang(req.akun, req.params.id, req.body);
+        kirimSukses(res, data, 201);
+    } catch (err) {
+        next(err);
+    }
+}
+
 module.exports = {
     ambilAntrean,
     ambilDetailAkun,
     putuskanVerifikasiAkun,
+    ambilDetailBarang,
+    putuskanVerifikasiBarang,
 };
