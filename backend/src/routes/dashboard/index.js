@@ -1,0 +1,18 @@
+'use strict';
+
+/**
+ * src/routes/dashboard/index.js
+ * Rute dashboard per peran (/api/dashboard).
+ */
+
+const express = require('express');
+const authJwt = require('../../middleware/authJwt');
+const wajibPeran = require('../../middleware/wajibPeran');
+const ctrl = require('../../controllers/dashboard/dashboardController');
+
+const router = express.Router();
+
+// GET /api/dashboard/pemasok — ringkasan & grafik limbah terolah milik Pemasok
+router.get('/pemasok', authJwt, wajibPeran('Pemasok'), ctrl.ambilDashboardPemasok);
+
+module.exports = router;
