@@ -4,6 +4,12 @@ export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
     extend: {
+      screens: {
+        ponsel: '360px',
+        tablet: '768px',
+        desktop: '1024px',
+        'desktop-lebar': '1280px',
+      },
       colors: {
         krem: {
           50: '#FCF9F1',
