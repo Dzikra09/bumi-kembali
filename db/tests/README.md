@@ -31,6 +31,11 @@ pernyataan dalam satu skenario.
 | `002_stok_barang.sql` | `sp_konfirmasi_transaksi` mengurangi stok ke 0 saat dikonfirmasi |
 | `003_batal_kembalikan_stok.sql` | Trigger mengembalikan stok setelah pesanan Dikonfirmasi dibatalkan |
 | `004_jarak_dan_geofuzzing.sql` | `fn_jarak_km`, pembulatan bertingkat `fn_bulatkan_jarak` (BR-10), dan geofuzzing deterministik (D-60) |
+| `005_konkurensi_dan_stok_nol.sql` | Stok nol, konfirmasi bersaing & ganda, dan transisi `Habis` (UJI-14, UJI-15, UJI-17, UJI-18) |
+| `006_batal_tangguhkan_dan_rollback.sql` | Pembatalan pada `Habis`, penangguhan + pemulihan, dan rollback notifikasi (UJI-19, UJI-21, UJI-32) |
+| `007_kedaluwarsa_dan_ketertinggalan.sql` | Batas jam ambil, kedaluwarsa, job pemrosesan tertinggal (UJI-12, UJI-13, UJI-20, UJI-26, UJI-27) |
+| `008_constraint_barang_dan_deklarasi.sql` | Constraint Sisa Masakan, asal sisa, deklarasi aman, dan foto barang (UJI-05, UJI-06, UJI-07, UJI-09) |
+| `009_bucket_bulan_wib.sql` | Bucket bulan zona WIB (`Asia/Jakarta`) pada view grafik (UJI-28) |
 
 ## Menambah Skenario Baru
 
