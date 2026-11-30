@@ -26,7 +26,17 @@ async function ambilDashboardPenerima(req, res, next) {
     }
 }
 
+async function ambilDashboardAdmin(_req, res, next) {
+    try {
+        const data = await svc.ambilDashboardAdmin();
+        kirimSukses(res, data);
+    } catch (err) {
+        next(err);
+    }
+}
+
 module.exports = {
     ambilDashboardPemasok,
     ambilDashboardPenerima,
+    ambilDashboardAdmin,
 };
