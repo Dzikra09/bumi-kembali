@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import imageCompression from 'browser-image-compression';
 import { Button, useToast } from '../../../components';
 import { useAuth, ruteDashboardPeran } from '../../../core/auth';
@@ -19,13 +19,34 @@ import {
 
 const HITUNG_BYTE_UTF8 = (teks) => new TextEncoder().encode(teks).length;
 
+function normalkanPeranAwal(nilai) {
+  const teks = String(nilai || '').trim().toLowerCase();
+  if (teks === 'penerima') return 'Penerima';
+  if (teks === 'pemasok') return 'Pemasok';
+  return null;
+}
+
 export function DaftarPage() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
   const { tampilkanToast } = useToast();
   const { sudahMasuk, pengguna } = useAuth();
   const mutasiDaftar = useDaftar();
 
-  const [peran, setPeran] = useState('Pemasok');
+  const peranDariRute =
+    normalkanPeranAwal(searchParams.get('peran')) ||
+    normalkanPeranAwal(location.state?.peran);
+
+  const [peran, setPeran] = useState(peranDariRute || 'Pemasok');
+
+  useEffect(() => {
+    if (peranDariRute) {
+      setPeran(peranDariRute);
+      setBerkasBukti(null);
+      setGalatKolom({});
+    }
+  }, [peranDariRute]);
   const [tipePemasok, setTipePemasok] = useState('Usaha');
   const [subTujuanId, setSubTujuanId] = useState(OPSI_TUJUAN_PENERIMA[0].id);
 
