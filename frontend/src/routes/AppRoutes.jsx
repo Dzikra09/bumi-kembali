@@ -4,6 +4,7 @@ import { RequireAuth, RequireRole } from '../core/auth';
 import { DaftarPage, MasukPage } from '../features/auth';
 import { DaftarAkunPage, DetailAkunPage, ProfilPage } from '../features/akun';
 import { BarangSayaPage, UnggahBarangPage } from '../features/barang';
+import { BerandaPage } from '../features/beranda';
 import {
   DashboardAdminPage,
   DashboardPemasokPage,
@@ -31,16 +32,7 @@ export function AppRoutes() {
   return (
     <Routes>
       {/* 1. Rute Publik */}
-      <Route
-        path="/"
-        element={
-          <PlaceholderPage
-            judul="Beranda BumiKembali"
-            kelompok="Publik"
-            keterangan="Segera Hadir — Pengantar BumiKembali, tiga langkah penyaluran, dan ringkasan dampak."
-          />
-        }
-      />
+      <Route path="/" element={<BerandaPage />} />
       <Route path="/masuk" element={<MasukPage />} />
       <Route path="/daftar" element={<DaftarPage />} />
       <Route
