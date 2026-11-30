@@ -586,4 +586,7 @@ module.exports = {
     putuskanVerifikasiAkun,
     ambilDetailBarangVerifikasi,
     putuskanVerifikasiBarang,
+    uraikanIdBarang,
+    buatGalatValidasi,
+    formatErrorZod,
 };
