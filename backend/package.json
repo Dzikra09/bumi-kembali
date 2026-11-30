@@ -12,7 +12,8 @@
     "test:db": "node ../db/verify.js",
     "lint": "eslint src/",
     "test": "vitest run",
-    "test:sql": "node ../db/tests/run.js"
+    "test:sql": "node ../db/tests/run.js",
+    "uji-beban": "node scripts/uji-beban.js"
   },
   "keywords": [],
   "author": "",
@@ -35,6 +36,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
+    "autocannon": "^9.0.0",
     "eslint": "^9.26.0",
     "globals": "^17.14.0",
     "supertest": "^7.3.2",
