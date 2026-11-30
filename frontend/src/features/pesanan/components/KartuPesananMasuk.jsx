@@ -93,7 +93,11 @@ export function KartuPesananMasuk({
       {/* Baris Header Kartu: Badge Status Resmi + ID Pesanan/Barang + Waktu Masuk */}
       <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-krem-200">
         <div className="flex flex-wrap items-center gap-2.5">
-          <Badge status={status} jenisEnum="status_transaksi_t" />
+          <Badge
+            status={status}
+            jenisEnum="status_transaksi_t"
+            className="shrink-0 whitespace-nowrap"
+          />
           <span className="text-[14px] leading-[20px] font-medium text-teks-600 tabular-nums">
             Pesanan #{pesanan.id_transaksi}
             {pesanan.id_barang ? ` • ${pesanan.id_barang}` : ''}
@@ -109,10 +113,10 @@ export function KartuPesananMasuk({
       </div>
 
       {/* Baris Isi Kartu: Info Barang | Kotak Penerima & Jadwal | Tombol Aksi */}
-      <div className="flex flex-col lg:flex-row lg:items-center gap-4">
+      <div className="flex flex-col desktop:flex-row desktop:items-center gap-4">
         {/* Kiri: Thumbnail Foto + Kategori + Nama Barang + Sisa Stok */}
-        <div className="flex items-start gap-4 lg:w-[32%] min-w-0">
-          <div className="w-24 h-24 shrink-0 rounded-sedang overflow-hidden bg-krem-100 border border-krem-200 flex items-center justify-center">
+        <div className="flex items-start gap-3 tablet:gap-4 desktop:w-[32%] min-w-0">
+          <div className="w-20 h-20 tablet:w-24 tablet:h-24 shrink-0 rounded-sedang overflow-hidden bg-krem-100 border border-krem-200 flex items-center justify-center">
             {pesanan.foto_url ? (
               <img
                 src={pesanan.foto_url}
@@ -144,13 +148,13 @@ export function KartuPesananMasuk({
         </div>
 
         {/* Tengah: Kotak Penerima & Rencana Volume dan Waktu */}
-        <div className="flex-1 rounded-sedang bg-krem-100 px-4 py-3.5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="flex-1 rounded-sedang bg-krem-100 px-3.5 tablet:px-4 py-3.5 grid grid-cols-1 tablet:grid-cols-2 gap-4">
           {/* Kolom Penerima */}
           <div className="flex flex-col gap-1 min-w-0">
             <span className="text-[14px] leading-[20px] text-teks-600">Penerima</span>
-            <div className="flex items-center gap-2 text-[16px] leading-[24px] font-semibold text-teks-900">
-              <Users className="w-4 h-4 text-hijau-700 shrink-0" aria-hidden="true" />
-              <span className="truncate">{pesanan.nama_penerima}</span>
+            <div className="flex items-start gap-2 text-[16px] leading-[24px] font-semibold text-teks-900">
+              <Users className="w-4 h-4 text-hijau-700 shrink-0 mt-1" aria-hidden="true" />
+              <span className="min-w-0 break-words">{pesanan.nama_penerima}</span>
             </div>
             <p className="text-[14px] leading-[20px] text-teks-600">
               Tujuan: {pesanan.jenis_tujuan_penerima}
@@ -187,7 +191,7 @@ export function KartuPesananMasuk({
         </div>
 
         {/* Kanan: Aksi Tunggal Per Pesanan (D-37) */}
-        <div className="lg:w-[240px] shrink-0 flex flex-col gap-2.5">
+        <div className="w-full desktop:w-[240px] shrink-0 flex flex-col gap-2.5">
           {status === 'Diajukan' ? (
             <>
               <Button

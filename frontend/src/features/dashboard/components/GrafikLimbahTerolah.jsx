@@ -23,7 +23,7 @@ function TooltipLimbahTerolah({ active, payload }) {
   if (!baris) return null;
 
   return (
-    <div className="bg-white border border-krem-200 rounded-sedang shadow-elevasi-1 p-3 text-[14px] leading-[20px] min-w-[210px]">
+    <div className="bg-white border border-krem-200 rounded-sedang shadow-elevasi-1 p-3 text-[14px] leading-[20px] min-w-[180px] max-w-[260px]">
       <p className="font-semibold text-teks-900 mb-2">
         {formatLabelBulanLengkap(baris.bulan)}
       </p>
@@ -86,7 +86,7 @@ export function GrafikLimbahTerolah({
   return (
     <div className="flex flex-col gap-5">
       {/* Legenda Kategori + Subtotal Kilogram */}
-      <div className="bg-krem-100 rounded-sedang px-4 py-3 flex flex-wrap items-center gap-x-6 gap-y-2">
+      <div className="bg-krem-100 rounded-sedang px-3.5 tablet:px-4 py-3 flex flex-wrap items-center gap-x-4 tablet:gap-x-6 gap-y-2">
         {KATEGORI_GRAFIK_PEMASOK.map((kat) => (
           <div key={kat.key} className="inline-flex items-center gap-2 text-[14px] leading-[20px]">
             <span
@@ -106,7 +106,7 @@ export function GrafikLimbahTerolah({
       {kosong ? (
         <div
           role="status"
-          className="h-[300px] flex flex-col items-center justify-center text-center bg-krem-100 rounded-besar px-6 gap-3"
+          className="min-h-[260px] tablet:h-[300px] py-6 flex flex-col items-center justify-center text-center bg-krem-100 rounded-besar px-4 tablet:px-6 gap-3"
         >
           <span className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-hijau-50 text-hijau-700">
             <BarChart3 className="w-6 h-6" aria-hidden="true" />
@@ -120,26 +120,26 @@ export function GrafikLimbahTerolah({
           </p>
         </div>
       ) : (
-        <div className="w-full h-[320px]" aria-label="Grafik batang riwayat limbah terolah per bulan">
+        <div className="w-full min-w-0 h-[280px] tablet:h-[320px]" aria-label="Grafik batang riwayat limbah terolah per bulan">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
               data={dataGrafik}
-              margin={{ top: 12, right: 16, left: 0, bottom: 4 }}
-              barSize={44}
+              margin={{ top: 12, right: 8, left: 0, bottom: 4 }}
+              maxBarSize={44}
             >
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={WARNA.krem[200]} />
               <XAxis
                 dataKey="labelBulan"
                 tickLine={false}
                 axisLine={{ stroke: WARNA.krem[200] }}
-                tick={{ fill: WARNA.teks[600], fontSize: 14, fontWeight: 500 }}
+                tick={{ fill: WARNA.teks[600], fontSize: 13, fontWeight: 500 }}
               />
               <YAxis
                 tickLine={false}
                 axisLine={false}
-                tick={{ fill: WARNA.teks[600], fontSize: 13 }}
+                tick={{ fill: WARNA.teks[600], fontSize: 12 }}
                 tickFormatter={(val) => `${formatAngkaKg(val)}`}
-                width={52}
+                width={46}
                 unit=" kg"
               />
               <Tooltip

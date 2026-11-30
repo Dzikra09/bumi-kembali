@@ -158,7 +158,7 @@ export function BagianBuktiVerifikasi({
 
       {/* Tautan berkas bukti saat ini (signed URL 60 menit) */}
       {buktiUrl ? (
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-kecil bg-krem-100 px-4 py-3">
+        <div className="mb-4 flex flex-col tablet:flex-row tablet:items-center justify-between gap-3 rounded-kecil bg-krem-100 px-4 py-3">
           <span className="text-[16px] leading-[24px] text-teks-600">
             Berkas bukti yang terakhir diunggah tersimpan dengan aman.
           </span>
@@ -166,7 +166,7 @@ export function BagianBuktiVerifikasi({
             href={buktiUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-sedang text-[16px] font-semibold text-hijau-700 hover:bg-krem-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-hijau-500"
+            className="inline-flex items-center justify-center gap-1.5 w-full tablet:w-auto min-h-[44px] px-3 rounded-sedang text-[16px] font-semibold text-hijau-700 hover:bg-krem-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-hijau-500 shrink-0"
           >
             <span>Lihat Berkas Bukti</span>
             <ExternalLink className="w-4 h-4" aria-hidden="true" />
@@ -196,10 +196,12 @@ export function BagianBuktiVerifikasi({
             }
           />
 
-          <div className="flex justify-end">
-            <Button type="submit" varian="primer" memuat={sedangProses}>
-              Kirim Bukti Verifikasi
-            </Button>
+          <div className="flex flex-col tablet:flex-row tablet:justify-end">
+            <div className="w-full tablet:w-auto">
+              <Button type="submit" varian="primer" lebarPenuh memuat={sedangProses}>
+                Kirim Bukti Verifikasi
+              </Button>
+            </div>
           </div>
         </form>
       ) : (

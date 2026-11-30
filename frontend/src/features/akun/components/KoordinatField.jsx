@@ -69,25 +69,28 @@ export function KoordinatField({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-col tablet:flex-row tablet:items-center tablet:justify-between gap-2.5">
         <span className="text-[16px] leading-[24px] font-medium text-teks-900">
           Titik Lokasi (Koordinat)
           <span className="text-merah-700 ml-1" aria-hidden="true">*</span>
         </span>
 
-        <Button
-          type="button"
-          varian="sekunder"
-          onClick={ambilLokasiSaya}
-          disabled={disabled}
-          memuat={mengambilLokasi}
-        >
-          <MapPin className="w-4 h-4" aria-hidden="true" />
-          <span>Gunakan lokasi saya</span>
-        </Button>
+        <div className="w-full tablet:w-auto">
+          <Button
+            type="button"
+            varian="sekunder"
+            lebarPenuh
+            onClick={ambilLokasiSaya}
+            disabled={disabled}
+            memuat={mengambilLokasi}
+          >
+            <MapPin className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>Gunakan lokasi saya</span>
+          </Button>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 tablet:grid-cols-2 gap-3">
         <InputField
           id="profil-latitude"
           name="latitude"

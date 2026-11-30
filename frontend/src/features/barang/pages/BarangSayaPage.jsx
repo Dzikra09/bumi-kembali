@@ -97,11 +97,11 @@ export function BarangSayaPage() {
     <div className="min-h-screen bg-krem-50 text-teks-900">
       <NavigasiPeran />
 
-      <main className="max-w-[1280px] mx-auto px-4 md:px-6 py-6 md:py-8 flex flex-col gap-6">
+      <main className="max-w-[1280px] mx-auto px-4 tablet:px-6 py-6 tablet:py-8 flex flex-col gap-6">
         {/* Header Halaman */}
-        <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex flex-col tablet:flex-row tablet:items-start tablet:justify-between gap-4">
           <div>
-            <h1 className="text-[28px] leading-[36px] md:text-[36px] md:leading-[44px] font-bold text-hijau-700">
+            <h1 className="text-[28px] leading-[36px] tablet:text-[36px] tablet:leading-[44px] font-bold text-hijau-700">
               Katalog Barang Saya
             </h1>
             <p className="mt-1 text-[16px] leading-[24px] text-teks-600">
@@ -110,9 +110,9 @@ export function BarangSayaPage() {
             </p>
           </div>
 
-          <Link to="/pemasok/unggah">
-            <Button varian="primer">
-              <PackagePlus className="w-5 h-5" aria-hidden="true" />
+          <Link to="/pemasok/unggah" className="w-full tablet:w-auto shrink-0">
+            <Button varian="primer" lebarPenuh>
+              <PackagePlus className="w-5 h-5 shrink-0" aria-hidden="true" />
               <span>Unggah Barang Baru</span>
             </Button>
           </Link>
@@ -210,7 +210,7 @@ export function BarangSayaPage() {
           </Card>
         ) : (
           <>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 desktop:grid-cols-2 gap-6">
               {items.map((item) => (
                 <KartuBarangPemasok
                   key={item.id_barang}

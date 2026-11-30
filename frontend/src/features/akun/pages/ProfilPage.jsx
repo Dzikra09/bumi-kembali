@@ -229,11 +229,11 @@ export function ProfilPage() {
     <div className="min-h-screen bg-krem-50 text-teks-900">
       <NavigasiPeran />
 
-      <main className="max-w-[1280px] mx-auto px-4 md:px-6 py-6 md:py-8 flex flex-col gap-6">
+      <main className="max-w-[1280px] mx-auto px-4 tablet:px-6 py-6 tablet:py-8 flex flex-col gap-6">
         {/* Header Halaman (selaras referensi-ui/Profil Pemasok & Penerima) */}
-        <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-col tablet:flex-row tablet:flex-wrap tablet:items-center tablet:justify-between gap-4">
           <div>
-            <h1 className="text-[28px] leading-[36px] md:text-[36px] md:leading-[44px] font-bold text-hijau-700">
+            <h1 className="text-[28px] leading-[36px] tablet:text-[36px] tablet:leading-[44px] font-bold text-hijau-700">
               {peran === 'Pemasok' ? 'Profil Pemasok' : 'Profil Penerima'}
             </h1>
             <p className="mt-1 text-[16px] leading-[24px] text-teks-600">
@@ -315,9 +315,9 @@ export function ProfilPage() {
               </div>
             ) : null}
 
-            {/* Formulir Profil 2 Kolom (tata letak referensi-ui, token Design_System.md) */}
+            {/* Formulir Profil 1 Kolom di Ponsel/Tablet & 2 Kolom di Desktop */}
             <form onSubmit={tanganiSimpan} noValidate className="flex flex-col gap-6">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+              <div className="grid grid-cols-1 desktop:grid-cols-2 gap-6 items-start">
                 {/* Kartu Kiri: Data Identitas */}
                 <Card>
                   <div className="flex items-center justify-between gap-2 mb-5">
@@ -545,31 +545,37 @@ export function ProfilPage() {
 
               {/* Action Bar Bawah (selaras referensi-ui & D-41) */}
               <Card>
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex flex-col tablet:flex-row tablet:items-center justify-between gap-4">
                   <p className="text-[14px] leading-[20px] text-teks-600">
                     Perubahan profil langsung aktif setelah disimpan (perubahan titik lokasi
                     maksimal 3 kali per 24 jam).
                   </p>
 
-                  <div className="flex flex-wrap items-center justify-end gap-3">
-                    <Button
-                      type="button"
-                      varian="garis"
-                      onClick={tanganiReset}
-                      disabled={mutasiSimpan.isPending}
-                    >
-                      <RotateCcw className="w-4 h-4" aria-hidden="true" />
-                      <span>Reset Formulir</span>
-                    </Button>
+                  <div className="flex flex-col tablet:flex-row tablet:items-center tablet:justify-end gap-3 w-full tablet:w-auto">
+                    <div className="w-full tablet:w-auto">
+                      <Button
+                        type="button"
+                        varian="garis"
+                        lebarPenuh
+                        onClick={tanganiReset}
+                        disabled={mutasiSimpan.isPending}
+                      >
+                        <RotateCcw className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        <span>Reset Formulir</span>
+                      </Button>
+                    </div>
 
-                    <Button
-                      type="submit"
-                      varian="primer"
-                      memuat={mutasiSimpan.isPending}
-                    >
-                      <Save className="w-4 h-4" aria-hidden="true" />
-                      <span>Simpan Perubahan</span>
-                    </Button>
+                    <div className="w-full tablet:w-auto">
+                      <Button
+                        type="submit"
+                        varian="primer"
+                        lebarPenuh
+                        memuat={mutasiSimpan.isPending}
+                      >
+                        <Save className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        <span>Simpan Perubahan</span>
+                      </Button>
+                    </div>
                   </div>
                 </div>
               </Card>
