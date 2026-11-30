@@ -368,6 +368,7 @@ Total menjadi 14 indeks di luar primary key.
 | `v_serah_terima` | Jam ambil, titik serah terima, dan kontak lawan. Hanya baris berstatus Dikonfirmasi | FR-50, NFR-15 |
 | `v_limbah_terolah` | Kilogram per bulan per kategori dari pesanan Selesai | FR-59 |
 | `v_limbah_diterima` | Kilogram per bulan dari pesanan Selesai | FR-60 |
+| `v_ringkasan_dampak` | Total kilogram dari pesanan Selesai (`total_kilogram`) dan jumlah mitra aktif `pemasok` + `penerima` (`jumlah_mitra_aktif`) untuk Beranda publik | D-42, D-65, BR-17 |
 
 Hanya `v_katalog_barang` yang berubah sifat dari Desain Data. View lain tidak berubah.
 
@@ -795,6 +796,7 @@ Peristiwa 7 dan 14 untuk satu penangguhan menghasilkan satu notifikasi per pesan
 
 | Metode dan jalur | Peran | Masukan | Hasil sukses | Galat utama |
 |---|---|---|---|---|
+| `GET /api/beranda/ringkasan` | Publik | Tidak ada | 200 `{ total_kilogram, jumlah_mitra_aktif }` dari `v_ringkasan_dampak` (D-42, D-65) | Tidak ada |
 | `POST /api/auth/daftar` | Publik | Multipart: data Bagian 6.1 | 201 ringkasan akun | `VALIDASI_GAGAL`, `EMAIL_SUDAH_TERDAFTAR`, `PERSETUJUAN_PRIVASI_WAJIB`, berkas |
 | `POST /api/auth/masuk` | Publik | `{ email, password }` | 200 `{ token, akun }` | `KREDENSIAL_SALAH`, `AKUN_NONAKTIF`, `TERLALU_BANYAK_PERCOBAAN` |
 | `GET /api/auth/saya` | Semua peran | Tidak ada | 200 `{ id, peran, nama, status, profil_lengkap }` | `TOKEN_TIDAK_VALID` |
