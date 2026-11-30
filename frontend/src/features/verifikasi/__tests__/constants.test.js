@@ -4,6 +4,7 @@ import {
   TAB_ANTREAN_VERIFIKASI,
   adalahBerkasPdf,
   ekstrakFotoBarang,
+  evaluasiPemulihanBarang,
   formatKoordinatMentah,
   peranUrlDariItemAntrean,
   ruteDetailDariItemAntrean,
@@ -80,5 +81,42 @@ describe('verifikasi constants & helpers', () => {
     expect(formatKoordinatMentah(-6.815123, 107.618456)).toBe('-6.815123, 107.618456');
     expect(formatKoordinatMentah(null, 107.618)).toBeNull();
     expect(formatKoordinatMentah(-6.815, '')).toBeNull();
+  });
+
+  it('mengevaluasi syarat pemulihan barang Ditangguhkan secara tepat (D-11)', () => {
+    const sekarang = new Date('2026-11-30T10:00:00.000Z').getTime();
+
+    expect(
+      evaluasiPemulihanBarang(
+        {
+          status_barang: 'Ditangguhkan',
+          batas_waktu: '2026-11-30T14:00:00.000Z',
+          jam_ambil_selesai: '2026-11-30T12:00:00.000Z',
+        },
+        sekarang
+      )
+    ).toEqual({ bisaDipulihkan: true, alasanTidakBisaPulih: '' });
+
+    const lewatJamAmbil = evaluasiPemulihanBarang(
+      {
+        status_barang: 'Ditangguhkan',
+        batas_waktu: '2026-11-30T14:00:00.000Z',
+        jam_ambil_selesai: '2026-11-30T09:30:00.000Z',
+      },
+      sekarang
+    );
+    expect(lewatJamAmbil.bisaDipulihkan).toBe(false);
+    expect(lewatJamAmbil.alasanTidakBisaPulih).toContain('jam ambil');
+
+    const kedaluwarsa = evaluasiPemulihanBarang(
+      {
+        status_barang: 'Ditangguhkan',
+        batas_waktu: '2026-11-30T09:00:00.000Z',
+        jam_ambil_selesai: '2026-11-30T09:00:00.000Z',
+      },
+      sekarang
+    );
+    expect(kedaluwarsa.bisaDipulihkan).toBe(false);
+    expect(kedaluwarsa.alasanTidakBisaPulih).toContain('Kedaluwarsa');
   });
 });

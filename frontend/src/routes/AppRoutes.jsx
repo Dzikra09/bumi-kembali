@@ -9,6 +9,7 @@ import { KatalogPage, DetailBarangPage } from '../features/katalog';
 import { PesananMasukPage, PesananSayaPage } from '../features/pesanan';
 import {
   AntreanVerifikasiPage,
+  AuditSisaMasakanPage,
   DetailVerifikasiAkunPage,
   DetailVerifikasiBarangPage,
 } from '../features/verifikasi';
@@ -100,16 +101,7 @@ export function AppRoutes() {
             path="/admin/verifikasi/barang/:id"
             element={<DetailVerifikasiBarangPage />}
           />
-          <Route
-            path="/admin/audit"
-            element={
-              <PlaceholderPage
-                judul="Audit Sisa Masakan"
-                kelompok="Admin"
-                keterangan="Segera Hadir — Tinjauan sisa masakan yang sedang tayang."
-              />
-            }
-          />
+          <Route path="/admin/audit" element={<AuditSisaMasakanPage />} />
           <Route
             path="/admin/akun"
             element={
