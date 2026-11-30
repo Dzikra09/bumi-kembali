@@ -18,4 +18,7 @@ router.get('/pemasok', authJwt, wajibPeran('Pemasok'), ctrl.ambilDashboardPemaso
 // GET /api/dashboard/penerima — ringkasan & grafik limbah diterima milik Penerima
 router.get('/penerima', authJwt, wajibPeran('Penerima'), ctrl.ambilDashboardPenerima);
 
+// GET /api/dashboard/admin — hitungan antrean V1, V2, V3 dan sisa masakan belum diaudit (FR-61, D-36)
+router.get('/admin', authJwt, wajibPeran('Admin'), ctrl.ambilDashboardAdmin);
+
 module.exports = router;

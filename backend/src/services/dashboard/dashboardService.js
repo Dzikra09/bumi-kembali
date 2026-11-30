@@ -348,7 +348,62 @@ async function ambilDashboardPenerima(akun, query) {
     };
 }
 
+/**
+ * GET /api/dashboard/admin
+ * Mengembalikan hitungan antrean verifikasi Admin saja:
+ * - menunggu_v1 (Penerima berstatus Menunggu Verifikasi)
+ * - menunggu_v2 (Barang berstatus verifikasi Menunggu Verifikasi)
+ * - menunggu_v3 (Pemasok Institusi berstatus Menunggu Verifikasi)
+ * - sisa_masakan_belum_diaudit (Usulan Bag. 6.12: Sisa Masakan Tersedia tanpa hasil Sesuai/Ditangguhkan di verifikasi)
+ * Tanpa metrik performa apa pun (tingkat kepatuhan, rata-rata waktu respons, persentase lolos uji, D-36).
+ */
+async function ambilDashboardAdmin() {
+    const rows = await sequelize.query(
+        `SELECT
+            (
+                SELECT COUNT(*)::int
+                FROM penerima p
+                WHERE p.status_verifikasi = 'Menunggu Verifikasi'::status_v1_t
+            ) AS menunggu_v1,
+            (
+                SELECT COUNT(*)::int
+                FROM barang b
+                WHERE b.status_verifikasi = 'Menunggu Verifikasi'::status_v2_t
+            ) AS menunggu_v2,
+            (
+                SELECT COUNT(*)::int
+                FROM pemasok m
+                WHERE m.tipe_pemasok = 'Institusi'::tipe_pemasok_t
+                  AND m.status_v3 = 'Menunggu Verifikasi'::status_v3_t
+            ) AS menunggu_v3,
+            (
+                SELECT COUNT(*)::int
+                FROM barang b
+                WHERE b.kategori = 'Sisa Masakan'::kategori_t
+                  AND b.status_barang = 'Tersedia'::status_barang_t
+                  AND fn_status_efektif_barang(b.status_barang, b.batas_waktu) = 'Tersedia'::status_barang_t
+                  AND NOT EXISTS (
+                      SELECT 1
+                      FROM verifikasi v
+                      WHERE v.jenis_objek = 'Barang'::jenis_objek_t
+                        AND v.id_objek = b.id_barang
+                        AND v.hasil IN ('Sesuai'::hasil_verifikasi_t, 'Ditangguhkan'::hasil_verifikasi_t)
+                  )
+            ) AS sisa_masakan_belum_diaudit`,
+        { type: QueryTypes.SELECT }
+    );
+
+    const baris = rows[0] || {};
+    return {
+        menunggu_v1                : Number(baris.menunggu_v1 ?? 0),
+        menunggu_v2                : Number(baris.menunggu_v2 ?? 0),
+        menunggu_v3                : Number(baris.menunggu_v3 ?? 0),
+        sisa_masakan_belum_diaudit : Number(baris.sisa_masakan_belum_diaudit ?? 0),
+    };
+}
+
 module.exports = {
     ambilDashboardPemasok,
     ambilDashboardPenerima,
+    ambilDashboardAdmin,
 };
