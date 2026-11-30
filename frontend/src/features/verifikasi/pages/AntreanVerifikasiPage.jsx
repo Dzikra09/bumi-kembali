@@ -1,10 +1,13 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowRight,
   Building2,
   Clock,
+  Info,
+  Package,
+  PackageCheck,
   RefreshCw,
   Search,
   ShieldCheck,
@@ -13,21 +16,37 @@ import {
 import { Badge, Button, Card, Pagination } from '../../../components';
 import { formatTanggalWaktuWIB } from '../../../core/utils';
 import { LayoutAdmin } from '../components/LayoutAdmin';
-import { TAB_ANTREAN_AKUN, peranUrlDariItemAntrean } from '../constants';
+import {
+  TAB_ANTREAN_VERIFIKASI,
+  ruteDetailDariItemAntrean,
+  statusAntreanDariItem,
+} from '../constants';
 import { ambilPesanGalatVerifikasi, useAntreanVerifikasi } from '../hooks/useVerifikasiApi';
 
 const PER_HALAMAN = 20;
 
+const IKON_TAB = {
+  V1: UserCheck,
+  V2: PackageCheck,
+  V3: Building2,
+};
+
 /**
- * Halaman Antrean Verifikasi Akun Admin (/admin/verifikasi/akun) untuk V1 & V3.
- * Tata letak menyelaraskan referensi-ui/Admin-Verifikasi akun pemasokpenerima.png
- * dengan aturan Design_System.md Bagian 7 & 8 serta D-37 (TANPA checkbox pilih banyak
- * dan TANPA persetujuan massal — satu akun per aksi).
+ * Halaman Antrean Verifikasi Terpadu Admin (V1 Penerima, V2 Barang Baru, V3 Pemasok Institusi).
+ * Menyelaraskan tata letak referensi-ui dengan aturan Design_System.md Bagian 7 & 8
+ * serta D-37 (TANPA checkbox pilih banyak dan TANPA persetujuan massal — satu item per aksi).
  */
-export function AntreanVerifikasiPage() {
-  const [jenisAktif, setJenisAktif] = useState('V1');
+export function AntreanVerifikasiPage({ jenisDefault = 'V1' }) {
+  const [jenisAktif, setJenisAktif] = useState(jenisDefault);
   const [halaman, setHalaman] = useState(1);
   const [kataKunci, setKataKunci] = useState('');
+
+  useEffect(() => {
+    const sah = TAB_ANTREAN_VERIFIKASI.some((t) => t.jenis === jenisDefault);
+    setJenisAktif(sah ? jenisDefault : 'V1');
+    setHalaman(1);
+    setKataKunci('');
+  }, [jenisDefault]);
 
   const {
     data,
@@ -43,7 +62,8 @@ export function AntreanVerifikasiPage() {
   });
 
   const configTabAktif =
-    TAB_ANTREAN_AKUN.find((t) => t.jenis === jenisAktif) || TAB_ANTREAN_AKUN[0];
+    TAB_ANTREAN_VERIFIKASI.find((t) => t.jenis === jenisAktif) || TAB_ANTREAN_VERIFIKASI[0];
+  const adalahTabBarang = jenisAktif === 'V2';
 
   const itemsDariServer = useMemo(() => data?.items || [], [data?.items]);
   const meta = data?.meta || { halaman: 1, per_halaman: PER_HALAMAN, total: 0 };
@@ -82,19 +102,24 @@ export function AntreanVerifikasiPage() {
   return (
     <LayoutAdmin>
       <div className="flex flex-col gap-6">
-        {/* Header Halaman (selaras referensi-ui) */}
+        {/* Header Halaman (selaras referensi-ui & Design_System.md) */}
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex flex-col gap-1">
             <div className="inline-flex items-center gap-1.5 text-[12px] leading-[16px] font-semibold uppercase tracking-wide text-hijau-700">
               <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>Protokol Kurasi Akun</span>
+              <span>
+                {adalahTabBarang ? 'Protokol Kurasi Barang' : 'Protokol Kurasi Akun'}
+              </span>
             </div>
             <h1 className="text-[28px] leading-[36px] md:text-[36px] md:leading-[44px] font-bold text-teks-900">
-              Verifikasi Legalitas &amp; Kelayakan Akun
+              {adalahTabBarang
+                ? 'Verifikasi Unggahan Barang (V2)'
+                : 'Verifikasi Legalitas & Kelayakan Akun'}
             </h1>
             <p className="text-[16px] leading-[24px] text-teks-600 max-w-2xl">
-              Tinjau bukti kegiatan Penerima (V1) dan bukti legitimasi Pemasok Institusi (V3)
-              secara individual sebelum akses transaksi dibuka.
+              {adalahTabBarang
+                ? 'Tinjau kelayakan fisik foto, kategori, jam ambil, dan deklarasi aman bahan sebelum barang terbit ke katalog Penerima.'
+                : 'Tinjau bukti kegiatan Penerima (V1), unggahan barang baru (V2), dan bukti legitimasi Pemasok Institusi (V3) satu per satu.'}
             </p>
           </div>
 
@@ -111,15 +136,27 @@ export function AntreanVerifikasiPage() {
           </Button>
         </div>
 
-        {/* Tab Pemilih Antrean V1 & V3 */}
+        {/* Catatan Alur Khusus Barang V2 (sesuai System_Design.md Bagian 4.4 & referensi-ui) */}
+        {adalahTabBarang ? (
+          <Card varian="sekunder" className="flex items-start gap-3 py-4">
+            <Info className="w-5 h-5 text-hijau-700 shrink-0 mt-0.5" aria-hidden="true" />
+            <p className="text-[14px] leading-[20px] text-teks-900">
+              <strong>Catatan Sistem:</strong> Kategori <strong>Sisa Masakan</strong> dari Pemasok
+              Institusi terverifikasi langsung tayang tanpa melewati antrean V2 ini dan diaudit
+              secara berkala melalui menu <strong>Audit Sisa Masakan</strong>.
+            </p>
+          </Card>
+        ) : null}
+
+        {/* Tab Pemilih Antrean V1, V2, dan V3 */}
         <div
           role="tablist"
-          aria-label="Jenis antrean verifikasi akun"
+          aria-label="Jenis antrean verifikasi"
           className="inline-flex flex-wrap items-center gap-2 p-1.5 rounded-besar bg-krem-100 border border-krem-200 w-fit"
         >
-          {TAB_ANTREAN_AKUN.map((tab) => {
+          {TAB_ANTREAN_VERIFIKASI.map((tab) => {
             const aktif = jenisAktif === tab.jenis;
-            const IkonTab = tab.jenis === 'V1' ? UserCheck : Building2;
+            const IkonTab = IKON_TAB[tab.jenis] || UserCheck;
             return (
               <button
                 key={tab.jenis}
@@ -158,8 +195,16 @@ export function AntreanVerifikasiPage() {
               type="search"
               value={kataKunci}
               onChange={(e) => setKataKunci(e.target.value)}
-              placeholder="Cari nama akun atau nomor ID di halaman ini..."
-              aria-label="Cari nama akun pada antrean"
+              placeholder={
+                adalahTabBarang
+                  ? 'Cari nama barang atau kode BKM-YYYY-NNNNN di halaman ini...'
+                  : 'Cari nama akun atau nomor ID di halaman ini...'
+              }
+              aria-label={
+                adalahTabBarang
+                  ? 'Cari barang pada antrean verifikasi'
+                  : 'Cari nama akun pada antrean'
+              }
               className="w-full min-h-[44px] pl-11 pr-4 py-2 rounded-kecil bg-krem-100 text-[16px] leading-[24px] text-teks-900 placeholder:text-teks-400 border border-krem-200 focus:outline-none focus:ring-2 focus:ring-hijau-500"
             />
           </div>
@@ -192,7 +237,7 @@ export function AntreanVerifikasiPage() {
               <AlertCircle className="w-5 h-5 text-merah-700 shrink-0 mt-0.5" aria-hidden="true" />
               <div className="flex flex-col gap-1">
                 <p className="text-[16px] leading-[24px] font-semibold text-merah-700">
-                  {infoGalat?.pesan || 'Gagal memuat antrean verifikasi akun.'}
+                  {infoGalat?.pesan || 'Gagal memuat antrean verifikasi.'}
                 </p>
                 <p className="text-[14px] leading-[20px] text-teks-600">
                   Pastikan server backend berjalan dan endpoint Admin telah tersedia.
@@ -208,7 +253,7 @@ export function AntreanVerifikasiPage() {
             <ShieldCheck className="w-10 h-10 text-hijau-700" aria-hidden="true" />
             <h2 className="text-[22px] leading-[30px] font-semibold text-teks-900">
               {kataKunci.trim()
-                ? 'Tidak ada akun yang cocok dengan pencarian'
+                ? 'Tidak ada data yang cocok dengan pencarian'
                 : `Antrean ${configTabAktif.label} kosong`}
             </h2>
             <p className="text-[16px] leading-[24px] text-teks-600 max-w-lg">
@@ -230,7 +275,9 @@ export function AntreanVerifikasiPage() {
                 <thead>
                   <tr className="border-b border-krem-200 bg-krem-100 text-[12px] leading-[16px] font-semibold uppercase tracking-wide text-teks-600">
                     <th className="px-5 py-3.5">ID &amp; Jenis</th>
-                    <th className="px-5 py-3.5">Nama Akun / Lembaga</th>
+                    <th className="px-5 py-3.5">
+                      {adalahTabBarang ? 'Barang & Foto Awal' : 'Nama Akun / Lembaga'}
+                    </th>
                     <th className="px-5 py-3.5">Tanggal Pengajuan</th>
                     <th className="px-5 py-3.5">Status</th>
                     <th className="px-5 py-3.5">Catatan Terakhir</th>
@@ -239,10 +286,11 @@ export function AntreanVerifikasiPage() {
                 </thead>
                 <tbody className="divide-y divide-krem-200 text-[16px] leading-[24px]">
                   {itemsTerurut.map((item) => {
-                    const peranUrl = peranUrlDariItemAntrean(item);
-                    const detailUrl = `/admin/verifikasi/akun/${peranUrl}/${encodeURIComponent(
-                      item.id_objek
-                    )}`;
+                    const detailUrl = ruteDetailDariItemAntrean(item);
+                    const statusItem = statusAntreanDariItem(item);
+                    const adalahBarang =
+                      item?.jenis_antrian === 'V2' || item?.jenis_objek === 'Barang';
+
                     return (
                       <tr
                         key={`${item.jenis_antrian}-${item.id_objek}`}
@@ -259,7 +307,24 @@ export function AntreanVerifikasiPage() {
                           </div>
                         </td>
                         <td className="px-5 py-4 align-top font-semibold text-teks-900">
-                          {item.nama_objek}
+                          {adalahBarang ? (
+                            <div className="flex items-center gap-3">
+                              {item.bukti_url ? (
+                                <img
+                                  src={item.bukti_url}
+                                  alt={item.nama_objek || 'Foto barang'}
+                                  className="w-12 h-12 rounded-kecil object-cover border border-krem-200 shrink-0 bg-krem-100"
+                                />
+                              ) : (
+                                <span className="inline-flex items-center justify-center w-12 h-12 rounded-kecil bg-krem-100 border border-krem-200 text-teks-400 shrink-0">
+                                  <Package className="w-5 h-5" aria-hidden="true" />
+                                </span>
+                              )}
+                              <span>{item.nama_objek}</span>
+                            </div>
+                          ) : (
+                            item.nama_objek
+                          )}
                         </td>
                         <td className="px-5 py-4 align-top text-[14px] leading-[20px] text-teks-600 tabular-nums whitespace-nowrap">
                           {item.tanggal_pengajuan
@@ -268,7 +333,7 @@ export function AntreanVerifikasiPage() {
                         </td>
                         <td className="px-5 py-4 align-top whitespace-nowrap">
                           <Badge
-                            status="Menunggu Verifikasi"
+                            status={statusItem}
                             jenisEnum={configTabAktif.jenisEnumStatus}
                           />
                         </td>
@@ -278,7 +343,7 @@ export function AntreanVerifikasiPage() {
                         <td className="px-5 py-4 align-top text-right whitespace-nowrap">
                           <Link to={detailUrl}>
                             <Button varian="sekunder">
-                              <span>Periksa</span>
+                              <span>{adalahBarang ? 'Tinjau Fisik' : 'Periksa'}</span>
                               <ArrowRight className="w-4 h-4" aria-hidden="true" />
                             </Button>
                           </Link>
@@ -293,26 +358,42 @@ export function AntreanVerifikasiPage() {
             {/* Daftar Kartu Mobile (<md, NFR-04) */}
             <div className="md:hidden flex flex-col gap-3">
               {itemsTerurut.map((item) => {
-                const peranUrl = peranUrlDariItemAntrean(item);
-                const detailUrl = `/admin/verifikasi/akun/${peranUrl}/${encodeURIComponent(
-                  item.id_objek
-                )}`;
+                const detailUrl = ruteDetailDariItemAntrean(item);
+                const statusItem = statusAntreanDariItem(item);
+                const adalahBarang =
+                  item?.jenis_antrian === 'V2' || item?.jenis_objek === 'Barang';
+
                 return (
                   <Card
                     key={`${item.jenis_antrian}-${item.id_objek}`}
                     className="flex flex-col gap-3"
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <span className="text-[12px] leading-[16px] font-semibold text-hijau-700 tabular-nums">
-                          #{item.id_objek} • {item.jenis_antrian}
-                        </span>
-                        <h2 className="text-[18px] leading-[26px] font-semibold text-teks-900">
-                          {item.nama_objek}
-                        </h2>
+                      <div className="flex items-start gap-3 min-w-0">
+                        {adalahBarang ? (
+                          item.bukti_url ? (
+                            <img
+                              src={item.bukti_url}
+                              alt={item.nama_objek || 'Foto barang'}
+                              className="w-12 h-12 rounded-kecil object-cover border border-krem-200 shrink-0 bg-krem-100"
+                            />
+                          ) : (
+                            <span className="inline-flex items-center justify-center w-12 h-12 rounded-kecil bg-krem-100 border border-krem-200 text-teks-400 shrink-0">
+                              <Package className="w-5 h-5" aria-hidden="true" />
+                            </span>
+                          )
+                        ) : null}
+                        <div className="min-w-0">
+                          <span className="text-[12px] leading-[16px] font-semibold text-hijau-700 tabular-nums">
+                            #{item.id_objek} • {item.jenis_antrian}
+                          </span>
+                          <h2 className="text-[18px] leading-[26px] font-semibold text-teks-900">
+                            {item.nama_objek}
+                          </h2>
+                        </div>
                       </div>
                       <Badge
-                        status="Menunggu Verifikasi"
+                        status={statusItem}
                         jenisEnum={configTabAktif.jenisEnumStatus}
                       />
                     </div>
@@ -332,7 +413,7 @@ export function AntreanVerifikasiPage() {
 
                     <Link to={detailUrl}>
                       <Button varian="sekunder" lebarPenuh>
-                        <span>Periksa &amp; Verifikasi</span>
+                        <span>{adalahBarang ? 'Tinjau & Verifikasi Barang' : 'Periksa & Verifikasi'}</span>
                         <ArrowRight className="w-4 h-4" aria-hidden="true" />
                       </Button>
                     </Link>
