@@ -31,6 +31,12 @@ export const TAB_ANTREAN_VERIFIKASI = [
 // Dipertahankan untuk kompatibilitas impor lama bila ada pemanggil eksternal
 export const TAB_ANTREAN_AKUN = TAB_ANTREAN_VERIFIKASI;
 
+export const OPSI_FILTER_AUDIT_SISA_MASAKAN = [
+  { nilai: '', label: 'Semua Sisa Masakan' },
+  { nilai: 'false', label: 'Belum Diaudit' },
+  { nilai: 'true', label: 'Sudah Diaudit' },
+];
+
 export const PESAN_GALAT_VERIFIKASI = {
   CATATAN_WAJIB: 'Catatan wajib diisi saat menolak pengajuan verifikasi.',
   STATUS_TIDAK_VALID:
@@ -40,6 +46,65 @@ export const PESAN_GALAT_VERIFIKASI = {
   DATA_TIDAK_DITEMUKAN: 'Data verifikasi yang diminta tidak ditemukan.',
   PERAN_DITOLAK: 'Hanya Admin yang dapat mengakses halaman verifikasi ini.',
 };
+
+/**
+ * Mengevaluasi apakah barang berstatus Ditangguhkan masih memenuhi syarat pemulihan D-11
+ * (belum Kedaluwarsa/lewat batas_waktu dan belum melewati jam_ambil_selesai).
+ */
+export function evaluasiPemulihanBarang(barang, waktuSekarangMs = Date.now()) {
+  if (!barang) {
+    return {
+      bisaDipulihkan: false,
+      alasanTidakBisaPulih: 'Data barang tidak tersedia.',
+    };
+  }
+
+  const statusBarang = barang.status_barang || barang.status;
+  const statusEfektif = barang.status_efektif || barang.status || barang.status_barang;
+
+  if (statusBarang !== 'Ditangguhkan') {
+    return {
+      bisaDipulihkan: false,
+      alasanTidakBisaPulih: `Pemulihan hanya berlaku untuk barang berstatus Ditangguhkan (status saat ini: ${statusBarang}).`,
+    };
+  }
+
+  const batasMs = barang.batas_waktu ? new Date(barang.batas_waktu).getTime() : NaN;
+  const jamAmbilMs = barang.jam_ambil_selesai ? new Date(barang.jam_ambil_selesai).getTime() : NaN;
+
+  const lewatBatasWaktu = Number.isFinite(batasMs) && waktuSekarangMs > batasMs;
+  const lewatJamAmbil = Number.isFinite(jamAmbilMs) && waktuSekarangMs >= jamAmbilMs;
+  const sudahKedaluwarsa = statusEfektif === 'Kedaluwarsa' || lewatBatasWaktu;
+
+  if (sudahKedaluwarsa && lewatJamAmbil) {
+    return {
+      bisaDipulihkan: false,
+      alasanTidakBisaPulih:
+        'Tidak dapat dipulihkan karena barang sudah Kedaluwarsa (melewati batas waktu) dan jam ambilnya telah berakhir.',
+    };
+  }
+
+  if (sudahKedaluwarsa) {
+    return {
+      bisaDipulihkan: false,
+      alasanTidakBisaPulih:
+        'Tidak dapat dipulihkan karena barang sudah Kedaluwarsa (melewati batas waktu).',
+    };
+  }
+
+  if (lewatJamAmbil) {
+    return {
+      bisaDipulihkan: false,
+      alasanTidakBisaPulih:
+        'Tidak dapat dipulihkan karena jendela jam ambil barang telah berakhir.',
+    };
+  }
+
+  return {
+    bisaDipulihkan: true,
+    alasanTidakBisaPulih: '',
+  };
+}
 
 /**
  * Mengambil parameter peran URL ('penerima' | 'pemasok') dari baris v_antrian_verifikasi.

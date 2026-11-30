@@ -4,12 +4,14 @@ import {
   AlertCircle,
   AlertTriangle,
   ArrowLeft,
+  Ban,
   Camera,
   CheckCircle2,
   Clock,
   History,
   ImageOff,
   Package,
+  RotateCcw,
   Scale,
   ShieldCheck,
   Store,
@@ -24,8 +26,15 @@ import {
   formatWaktu24JamWIB,
 } from '../../../core/utils';
 import { LayoutAdmin } from '../components/LayoutAdmin';
+import { ModalAksiAudit } from '../components/ModalAksiAudit';
 import { ModalKeputusanBarang } from '../components/ModalKeputusanBarang';
-import { ekstrakFotoBarang } from '../constants';
+import { ekstrakFotoBarang, evaluasiPemulihanBarang } from '../constants';
+import {
+  ambilPesanGalatAudit,
+  usePulihkanBarang,
+  useTandaiAuditSesuai,
+  useTangguhkanBarang,
+} from '../hooks/useAuditApi';
 import {
   ambilPesanGalatVerifikasi,
   useDetailVerifikasiBarang,
@@ -92,17 +101,24 @@ export function DetailVerifikasiBarangPage() {
   });
 
   const mutasiKeputusan = useKeputusanVerifikasiBarang();
+  const mutasiSesuai = useTandaiAuditSesuai();
+  const mutasiTangguhkan = useTangguhkanBarang();
+  const mutasiPulihkan = usePulihkanBarang();
 
   const [indeksFotoAktif, setIndeksFotoAktif] = useState(0);
   const [perbesarFotoTerbuka, setPerbesarFotoTerbuka] = useState(false);
   const [modalHasil, setModalHasil] = useState(null);
   const [galatModalServer, setGalatModalServer] = useState('');
+  const [modalAksiAudit, setModalAksiAudit] = useState(null);
+  const [galatModalAudit, setGalatModalAudit] = useState('');
 
   useEffect(() => {
     setIndeksFotoAktif(0);
     setPerbesarFotoTerbuka(false);
     setModalHasil(null);
     setGalatModalServer('');
+    setModalAksiAudit(null);
+    setGalatModalAudit('');
   }, [id]);
 
   const daftarFoto = useMemo(() => ekstrakFotoBarang(barang), [barang]);
@@ -129,7 +145,60 @@ export function DetailVerifikasiBarangPage() {
   }, [barang, dataRiwayat]);
 
   const bisaPutuskan = statusBarang === 'Menunggu Verifikasi';
+  const adalahTersedia =
+    statusBarang === 'Tersedia' && (barang?.status_barang || statusBarang) === 'Tersedia';
+  const adalahDitangguhkan = (barang?.status_barang || statusBarang) === 'Ditangguhkan';
+  const infoPulih = useMemo(() => evaluasiPemulihanBarang(barang), [barang]);
+  const sedangProsesAudit =
+    mutasiSesuai.isPending || mutasiTangguhkan.isPending || mutasiPulihkan.isPending;
   const infoGalat = isError ? ambilPesanGalatVerifikasi(error) : null;
+
+  function bukaModalAudit(aksi) {
+    setGalatModalAudit('');
+    setModalAksiAudit(aksi);
+  }
+
+  function tutupModalAudit() {
+    if (sedangProsesAudit) return;
+    setGalatModalAudit('');
+    setModalAksiAudit(null);
+  }
+
+  function kirimAksiAudit(catatan) {
+    if (!modalAksiAudit || !barang) return;
+    const idBarang = barang.id_barang || id;
+    setGalatModalAudit('');
+
+    const mutasiDipilih =
+      modalAksiAudit === 'Tangguhkan'
+        ? mutasiTangguhkan
+        : modalAksiAudit === 'Pulihkan'
+          ? mutasiPulihkan
+          : mutasiSesuai;
+
+    const pesanSukses =
+      modalAksiAudit === 'Tangguhkan'
+        ? 'Barang ditangguhkan dan pesanan terkait ikut dibatalkan.'
+        : modalAksiAudit === 'Pulihkan'
+          ? 'Barang berhasil dipulihkan kembali ke katalog.'
+          : 'Barang Sisa Masakan ditandai Sesuai.';
+
+    mutasiDipilih.mutate(
+      { id: idBarang, catatan },
+      {
+        onSuccess: () => {
+          tampilkanToast(pesanSukses, 'sukses');
+          setModalAksiAudit(null);
+          refetch();
+        },
+        onError: (err) => {
+          const info = ambilPesanGalatAudit(err);
+          setGalatModalAudit(info.detailMap?.catatan || info.pesan);
+          tampilkanToast(info.pesan, 'galat');
+        },
+      }
+    );
+  }
 
   function bukaModalKeputusan(hasil) {
     setGalatModalServer('');
@@ -249,7 +318,7 @@ export function DetailVerifikasiBarangPage() {
                 ) : null}
               </div>
 
-              {/* Tombol Setujui & Tolak (HANYA saat Menunggu Verifikasi — D-10 & D-37) */}
+              {/* Tombol Setujui & Tolak (V2), Tangguhkan (Tersedia semua kategori), & Pulihkan (Ditangguhkan D-11) */}
               {bisaPutuskan ? (
                 <div className="flex flex-wrap items-center gap-3">
                   <Button
@@ -266,6 +335,31 @@ export function DetailVerifikasiBarangPage() {
                   >
                     <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
                     <span>Setujui</span>
+                  </Button>
+                </div>
+              ) : adalahTersedia ? (
+                <div className="flex flex-wrap items-center gap-3">
+                  {barang.kategori === 'Sisa Masakan' ? (
+                    <Button varian="sekunder" onClick={() => bukaModalAudit('Sesuai')}>
+                      <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
+                      <span>Sesuai</span>
+                    </Button>
+                  ) : null}
+                  <Button varian="destruktif" onClick={() => bukaModalAudit('Tangguhkan')}>
+                    <Ban className="w-5 h-5" aria-hidden="true" />
+                    <span>Tangguhkan</span>
+                  </Button>
+                </div>
+              ) : adalahDitangguhkan ? (
+                <div className="flex flex-col items-start md:items-end max-w-sm">
+                  <Button
+                    varian="sekunder"
+                    disabled={!infoPulih.bisaDipulihkan}
+                    penjelasanNonaktif={infoPulih.alasanTidakBisaPulih}
+                    onClick={() => bukaModalAudit('Pulihkan')}
+                  >
+                    <RotateCcw className="w-5 h-5" aria-hidden="true" />
+                    <span>Pulihkan</span>
                   </Button>
                 </div>
               ) : null}
@@ -693,6 +787,17 @@ export function DetailVerifikasiBarangPage() {
         onKirim={kirimKeputusan}
         memuat={mutasiKeputusan.isPending}
         galatServer={galatModalServer}
+      />
+
+      {/* Modal Aksi Audit & Moderasi (Sesuai / Tangguhkan / Pulihkan) */}
+      <ModalAksiAudit
+        barang={barang}
+        aksi={modalAksiAudit || 'Tangguhkan'}
+        terbuka={Boolean(modalAksiAudit)}
+        onTutup={tutupModalAudit}
+        onKirim={kirimAksiAudit}
+        memuat={sedangProsesAudit}
+        galatServer={galatModalAudit}
       />
     </LayoutAdmin>
   );
