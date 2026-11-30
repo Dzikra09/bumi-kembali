@@ -245,7 +245,7 @@ export function DaftarPage() {
             <span className="text-merah-700 ml-1" aria-hidden="true">*</span>
           </legend>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 tablet:grid-cols-2 gap-3">
             {OPSI_PERAN.map((opsi) => {
               const aktif = peran === opsi.nilai;
               return (
