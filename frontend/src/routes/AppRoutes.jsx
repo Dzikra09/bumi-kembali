@@ -4,9 +4,14 @@ import { RequireAuth, RequireRole } from '../core/auth';
 import { DaftarPage, MasukPage } from '../features/auth';
 import { DaftarAkunPage, DetailAkunPage, ProfilPage } from '../features/akun';
 import { BarangSayaPage, UnggahBarangPage } from '../features/barang';
-import { DashboardPemasokPage, DashboardPenerimaPage } from '../features/dashboard';
+import {
+  DashboardAdminPage,
+  DashboardPemasokPage,
+  DashboardPenerimaPage,
+} from '../features/dashboard';
 import { KatalogPage, DetailBarangPage } from '../features/katalog';
 import { PesananMasukPage, PesananSayaPage } from '../features/pesanan';
+import { RiwayatVerifikasiPage } from '../features/riwayat';
 import {
   AntreanVerifikasiPage,
   AuditSisaMasakanPage,
@@ -75,16 +80,7 @@ export function AppRoutes() {
 
         {/* 4. Rute Admin */}
         <Route element={<RequireRole peranDiizinkan={['Admin']} />}>
-          <Route
-            path="/admin"
-            element={
-              <PlaceholderPage
-                judul="Dashboard Admin"
-                kelompok="Admin"
-                keterangan="Segera Hadir — Ringkasan antrean verifikasi akun dan barang."
-              />
-            }
-          />
+          <Route path="/admin" element={<DashboardAdminPage />} />
           <Route
             path="/admin/verifikasi/akun"
             element={<AntreanVerifikasiPage jenisDefault="V1" />}
@@ -104,16 +100,7 @@ export function AppRoutes() {
           <Route path="/admin/audit" element={<AuditSisaMasakanPage />} />
           <Route path="/admin/akun" element={<DaftarAkunPage />} />
           <Route path="/admin/akun/:peran/:id" element={<DetailAkunPage />} />
-          <Route
-            path="/admin/riwayat"
-            element={
-              <PlaceholderPage
-                judul="Riwayat Verifikasi"
-                kelompok="Admin"
-                keterangan="Segera Hadir — Riwayat keputusan verifikasi per akun dan barang."
-              />
-            }
-          />
+          <Route path="/admin/riwayat" element={<RiwayatVerifikasiPage />} />
         </Route>
       </Route>
 
