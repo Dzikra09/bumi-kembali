@@ -6,6 +6,7 @@
  */
 
 const express = require('express');
+const berandaRoutes = require('./beranda/berandaRoutes');
 const authRoutes = require('./auth');
 const profilRoutes = require('./akun/profilRoutes');
 const barangRoutes = require('./barang');
@@ -21,6 +22,7 @@ const internalRoutes = require('./internalRoutes');
 
 const router = express.Router();
 
+router.use('/beranda', berandaRoutes);
 router.use('/auth', authRoutes);
 router.use('/profil', profilRoutes);
 router.use('/barang', barangRoutes);
