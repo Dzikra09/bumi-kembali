@@ -77,7 +77,7 @@ export function KartuKatalog({
           </div>
 
           {/* Nama Barang */}
-          <h2 className="text-[18px] leading-[26px] font-semibold text-teks-900">
+          <h2 className="text-[18px] leading-[26px] font-semibold text-teks-900 break-words">
             {barang.nama_barang}
           </h2>
 
