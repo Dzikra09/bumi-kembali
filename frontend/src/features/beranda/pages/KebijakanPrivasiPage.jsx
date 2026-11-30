@@ -25,36 +25,38 @@ export function KebijakanPrivasiPage() {
     <div className="min-h-screen bg-krem-50 text-teks-900 flex flex-col">
       {/* Header Navigasi Publik Ringkas */}
       <header className="bg-krem-50 border-b border-krem-200 sticky top-0 z-30">
-        <div className="max-w-[1280px] mx-auto px-4 md:px-6 py-3 flex items-center justify-between gap-4">
+        <div className="max-w-[1280px] mx-auto px-4 tablet:px-6 py-3 flex items-center justify-between gap-2">
           <Link
             to="/"
-            className="inline-flex items-center gap-2 min-h-[44px] px-2 -ml-2 rounded-sedang text-[16px] font-semibold text-hijau-700 hover:bg-krem-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-hijau-500"
+            className="inline-flex items-center gap-2 min-h-[44px] px-2 -ml-2 rounded-sedang text-[15px] tablet:text-[16px] font-semibold text-hijau-700 hover:bg-krem-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-hijau-500"
           >
-            <ArrowLeft className="w-5 h-5" aria-hidden="true" />
+            <ArrowLeft className="w-5 h-5 shrink-0" aria-hidden="true" />
             <span>Kembali ke Beranda</span>
           </Link>
 
           <Link
             to="/"
-            className="flex items-center gap-2 min-h-[44px] rounded-kecil px-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-hijau-500"
+            className="flex items-center gap-2 min-h-[44px] rounded-kecil px-1 shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-hijau-500"
           >
             <span className="inline-flex items-center justify-center w-8 h-8 rounded-sedang bg-hijau-700 text-white shrink-0">
               <Leaf className="w-4 h-4" aria-hidden="true" />
             </span>
-            <span className="text-[18px] font-bold text-hijau-700">BumiKembali</span>
+            <span className="text-[17px] tablet:text-[18px] font-bold text-hijau-700">
+              BumiKembali
+            </span>
           </Link>
         </div>
       </header>
 
-      <main className="flex-1 max-w-[1280px] w-full mx-auto px-4 md:px-6 py-8 md:py-12">
-        <div className="max-w-4xl mx-auto flex flex-col gap-6">
+      <main className="flex-1 max-w-[1280px] w-full mx-auto px-4 py-8 tablet:py-12">
+        <div className="max-w-3xl mx-auto flex flex-col gap-6">
           {/* Pembuka Kebijakan Privasi */}
           <Card className="flex flex-col gap-3">
             <div className="inline-flex items-center gap-2 text-[14px] leading-[20px] font-semibold text-hijau-700">
               <ShieldCheck className="w-5 h-5 shrink-0" aria-hidden="true" />
               <span>Pelindungan Data Pribadi (UU Nomor 27 Tahun 2022)</span>
             </div>
-            <h1 className="text-[28px] leading-[36px] md:text-[36px] md:leading-[44px] font-bold text-teks-900">
+            <h1 className="text-[28px] leading-[36px] tablet:text-[36px] tablet:leading-[44px] font-bold text-teks-900">
               Kebijakan Privasi BumiKembali
             </h1>
             <p className="text-[16px] leading-[24px] text-teks-600">
@@ -80,8 +82,9 @@ export function KebijakanPrivasiPage() {
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <Card varian="sekunder" className="p-4 md:p-5 flex flex-col gap-2">
+            {/* Satu kolom lebar penuh tanpa kolom ganda */}
+            <div className="flex flex-col gap-4">
+              <Card varian="sekunder" className="p-4 tablet:p-5 flex flex-col gap-2">
                 <h3 className="text-[18px] leading-[26px] font-semibold text-hijau-700">
                   Akun Pemasok
                 </h3>
@@ -93,7 +96,7 @@ export function KebijakanPrivasiPage() {
                 </ul>
               </Card>
 
-              <Card varian="sekunder" className="p-4 md:p-5 flex flex-col gap-2">
+              <Card varian="sekunder" className="p-4 tablet:p-5 flex flex-col gap-2">
                 <h3 className="text-[18px] leading-[26px] font-semibold text-oranye-700">
                   Akun Penerima
                 </h3>
@@ -220,22 +223,33 @@ export function KebijakanPrivasiPage() {
           </Card>
 
           {/* Tombol Aksi Bawah */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-            <Link to="/">
-              <Button varian="garis">Kembali ke Beranda</Button>
+          <div className="flex flex-col tablet:flex-row tablet:flex-wrap items-stretch tablet:items-center justify-between gap-3 pt-2">
+            <Link to="/" className="block w-full tablet:w-auto">
+              <Button varian="garis" lebarPenuh>
+                Kembali ke Beranda
+              </Button>
             </Link>
 
             {sudahMasuk ? (
-              <Link to={ruteDashboardPeran(pengguna?.peran)}>
-                <Button varian="sekunder">Ke Dashboard Saya</Button>
+              <Link
+                to={ruteDashboardPeran(pengguna?.peran)}
+                className="block w-full tablet:w-auto"
+              >
+                <Button varian="sekunder" lebarPenuh>
+                  Ke Dashboard Saya
+                </Button>
               </Link>
             ) : (
-              <div className="flex flex-wrap items-center gap-3">
-                <Link to="/masuk">
-                  <Button varian="garis">Masuk ke Akun</Button>
+              <div className="flex flex-col tablet:flex-row tablet:flex-wrap items-stretch tablet:items-center gap-3">
+                <Link to="/masuk" className="block w-full tablet:w-auto">
+                  <Button varian="garis" lebarPenuh>
+                    Masuk ke Akun
+                  </Button>
                 </Link>
-                <Link to="/daftar">
-                  <Button varian="primer">Daftar Sekarang</Button>
+                <Link to="/daftar" className="block w-full tablet:w-auto">
+                  <Button varian="primer" lebarPenuh>
+                    Daftar Sekarang
+                  </Button>
                 </Link>
               </div>
             )}
@@ -243,10 +257,13 @@ export function KebijakanPrivasiPage() {
         </div>
       </main>
 
-      <footer className="border-t border-krem-200 bg-krem-50 px-4 md:px-6 py-5">
+      <footer className="border-t border-krem-200 bg-krem-50 px-4 py-5">
         <div className="max-w-[1280px] mx-auto flex flex-wrap items-center justify-between gap-3 text-[14px] leading-[20px] text-teks-600">
           <span>BumiKembali • Kebijakan Privasi &amp; Pelindungan Data</span>
-          <Link to="/" className="font-semibold text-hijau-700 underline hover:text-hijau-900">
+          <Link
+            to="/"
+            className="inline-flex items-center min-h-[44px] font-semibold text-hijau-700 underline hover:text-hijau-900"
+          >
             Beranda
           </Link>
         </div>

@@ -58,18 +58,20 @@ export function BerandaPage() {
     <div className="min-h-screen bg-krem-50 text-teks-900 flex flex-col">
       {/* Navigasi Publik Atas */}
       <header className="bg-krem-50 border-b border-krem-200 sticky top-0 z-30">
-        <div className="max-w-[1280px] mx-auto px-4 md:px-6 py-3 flex items-center justify-between gap-4">
+        <div className="max-w-[1280px] mx-auto px-4 tablet:px-6 py-3 flex items-center justify-between gap-3">
           <Link
             to="/"
-            className="flex items-center gap-2.5 min-h-[44px] rounded-kecil pr-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-hijau-500"
+            className="flex items-center gap-2 min-h-[44px] rounded-kecil pr-2 shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-hijau-500"
           >
             <span className="inline-flex items-center justify-center w-9 h-9 rounded-sedang bg-hijau-700 text-white shrink-0">
               <Leaf className="w-5 h-5" aria-hidden="true" />
             </span>
-            <span className="text-[20px] font-bold text-hijau-700">BumiKembali</span>
+            <span className="text-[18px] tablet:text-[20px] font-bold text-hijau-700">
+              BumiKembali
+            </span>
           </Link>
 
-          <nav aria-label="Navigasi beranda" className="hidden md:flex items-center gap-6">
+          <nav aria-label="Navigasi beranda" className="hidden tablet:flex items-center gap-6">
             <a
               href="#cara-kerja"
               className="inline-flex items-center min-h-[44px] text-[16px] font-medium text-teks-600 hover:text-hijau-700"
@@ -84,7 +86,7 @@ export function BerandaPage() {
             </a>
           </nav>
 
-          <div className="hidden sm:flex items-center gap-2.5">
+          <div className="hidden tablet:flex items-center gap-2.5 shrink-0">
             {sudahMasuk ? (
               <Link to={ruteDashboardPeran(pengguna?.peran)}>
                 <Button varian="sekunder">
@@ -109,7 +111,7 @@ export function BerandaPage() {
             onClick={() => setMenuMobileTerbuka((v) => !v)}
             aria-expanded={menuMobileTerbuka}
             aria-label={menuMobileTerbuka ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
-            className="md:hidden inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-sedang bg-krem-100 text-teks-900 hover:bg-krem-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-hijau-500"
+            className="tablet:hidden inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-sedang bg-krem-100 text-teks-900 hover:bg-krem-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-hijau-500"
           >
             {menuMobileTerbuka ? (
               <X className="w-5 h-5" aria-hidden="true" />
@@ -123,7 +125,7 @@ export function BerandaPage() {
         {menuMobileTerbuka ? (
           <nav
             aria-label="Navigasi beranda ponsel"
-            className="md:hidden border-t border-krem-200 bg-white px-4 py-3 flex flex-col gap-2"
+            className="tablet:hidden border-t border-krem-200 bg-white px-4 py-3 flex flex-col gap-2"
           >
             <a
               href="#cara-kerja"
@@ -139,11 +141,12 @@ export function BerandaPage() {
             >
               Peran &amp; Kategori
             </a>
-            <div className="sm:hidden flex flex-col gap-2 pt-2 border-t border-krem-200">
+            <div className="flex flex-col gap-2 pt-2 border-t border-krem-200">
               {sudahMasuk ? (
                 <Link
                   to={ruteDashboardPeran(pengguna?.peran)}
                   onClick={() => setMenuMobileTerbuka(false)}
+                  className="block w-full"
                 >
                   <Button varian="sekunder" lebarPenuh>
                     Buka Dashboard
@@ -151,12 +154,20 @@ export function BerandaPage() {
                 </Link>
               ) : (
                 <>
-                  <Link to="/masuk" onClick={() => setMenuMobileTerbuka(false)}>
+                  <Link
+                    to="/masuk"
+                    onClick={() => setMenuMobileTerbuka(false)}
+                    className="block w-full"
+                  >
                     <Button varian="garis" lebarPenuh>
                       Masuk
                     </Button>
                   </Link>
-                  <Link to="/daftar" onClick={() => setMenuMobileTerbuka(false)}>
+                  <Link
+                    to="/daftar"
+                    onClick={() => setMenuMobileTerbuka(false)}
+                    className="block w-full"
+                  >
                     <Button varian="primer" lebarPenuh>
                       Daftar
                     </Button>
@@ -170,44 +181,52 @@ export function BerandaPage() {
 
       <main className="flex-1">
         {/* 1. Seksi Hero & Angka Ringkasan Dampak Riil (D-42, D-65) */}
-        <section className="max-w-[1280px] mx-auto px-4 md:px-6 py-10 md:py-16">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-            <div className="lg:col-span-7 flex flex-col gap-6">
+        <section className="max-w-[1280px] mx-auto px-4 tablet:px-6 py-8 tablet:py-16">
+          <div className="grid grid-cols-1 desktop:grid-cols-12 gap-8 desktop:gap-10 items-center">
+            <div className="desktop:col-span-7 flex flex-col gap-6 min-w-0">
               <div className="flex flex-col gap-4">
-                <h1 className="text-[36px] leading-[44px] font-bold text-teks-900">
+                <h1 className="text-[28px] leading-[36px] tablet:text-[36px] tablet:leading-[44px] font-bold text-teks-900">
                   Salurkan Sisa Pangan Layak Jadi{' '}
                   <span className="text-hijau-700 underline decoration-hijau-500/40 underline-offset-4">
                     Pakan Hewan
                   </span>{' '}
                   &amp; Bahan Kompos
                 </h1>
-                <p className="text-[18px] leading-[28px] text-teks-600 max-w-2xl">
+                <p className="text-[16px] leading-[24px] tablet:text-[18px] tablet:leading-[28px] text-teks-600 max-w-2xl">
                   BumiKembali menghubungkan Pemasok sisa bahan pangan dengan peternak dan pegiat
                   kompos melalui pencatatan cepat, verifikasi bahan aman, dan serah terima mandiri
                   yang terkoordinasi.
                 </p>
               </div>
 
-              {/* Tombol Ajakan Registrasi dengan Peran Terpilih */}
-              <div className="flex flex-wrap items-center gap-3">
-                <Link to="/daftar?peran=Pemasok" state={{ peran: 'Pemasok' }}>
-                  <Button varian="primer">
+              {/* Tombol Ajakan Registrasi: selebar kontainer di ponsel, berdampingan di tablet+ */}
+              <div className="flex flex-col tablet:flex-row tablet:flex-wrap items-stretch tablet:items-center gap-3">
+                <Link
+                  to="/daftar?peran=Pemasok"
+                  state={{ peran: 'Pemasok' }}
+                  className="block w-full tablet:w-auto"
+                >
+                  <Button varian="primer" lebarPenuh>
                     <span>Daftar sebagai Pemasok</span>
-                    <ArrowRight className="w-5 h-5" aria-hidden="true" />
+                    <ArrowRight className="w-5 h-5 shrink-0" aria-hidden="true" />
                   </Button>
                 </Link>
 
-                <Link to="/daftar?peran=Penerima" state={{ peran: 'Penerima' }}>
-                  <Button varian="sekunder">
+                <Link
+                  to="/daftar?peran=Penerima"
+                  state={{ peran: 'Penerima' }}
+                  className="block w-full tablet:w-auto"
+                >
+                  <Button varian="sekunder" lebarPenuh>
                     <span>Daftar sebagai Penerima</span>
-                    <ArrowRight className="w-5 h-5" aria-hidden="true" />
+                    <ArrowRight className="w-5 h-5 shrink-0" aria-hidden="true" />
                   </Button>
                 </Link>
               </div>
 
-              {/* Ringkasan Dampak Riil dari GET /api/beranda/ringkasan (D-42, D-65) */}
+              {/* Ringkasan Dampak Riil: ditumpuk vertikal di ponsel (<768px), 3 kolom di tablet+ */}
               {isLoading ? (
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+                <div className="grid grid-cols-1 tablet:grid-cols-3 gap-3 pt-2">
                   {[1, 2, 3].map((idx) => (
                     <div
                       key={idx}
@@ -233,8 +252,8 @@ export function BerandaPage() {
                   </Button>
                 </Card>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-                  <Card className="bg-hijau-50 border-hijau-200/60 p-4 md:p-5 flex flex-col gap-1">
+                <div className="grid grid-cols-1 tablet:grid-cols-3 gap-3 pt-2">
+                  <Card className="bg-hijau-50 border-hijau-200/60 p-4 tablet:p-5 flex flex-col gap-1">
                     <span className="text-[28px] leading-[36px] font-bold text-hijau-700 tabular-nums">
                       {formatAngkaRingkasan(totalKilogram)} kg
                     </span>
@@ -243,7 +262,7 @@ export function BerandaPage() {
                     </span>
                   </Card>
 
-                  <Card className="bg-hijau-50 border-hijau-200/60 p-4 md:p-5 flex flex-col gap-1">
+                  <Card className="bg-hijau-50 border-hijau-200/60 p-4 tablet:p-5 flex flex-col gap-1">
                     <span className="text-[28px] leading-[36px] font-bold text-hijau-700 tabular-nums">
                       {formatAngkaRingkasan(jumlahMitraAktif, 0)}
                     </span>
@@ -252,7 +271,7 @@ export function BerandaPage() {
                     </span>
                   </Card>
 
-                  <Card className="bg-hijau-50 border-hijau-200/60 p-4 md:p-5 flex flex-col gap-1">
+                  <Card className="bg-hijau-50 border-hijau-200/60 p-4 tablet:p-5 flex flex-col gap-1">
                     <span className="text-[22px] leading-[36px] font-bold text-hijau-700">
                       Gratis
                     </span>
@@ -265,8 +284,8 @@ export function BerandaPage() {
             </div>
 
             {/* Panel Kanan Hero: Ringkasan Visual Alur & Privasi (tanpa foto stok / identitas entitas) */}
-            <div className="lg:col-span-5">
-              <Card className="rounded-xbesar p-6 md:p-7 flex flex-col gap-5 bg-white">
+            <div className="desktop:col-span-5 min-w-0">
+              <Card className="rounded-xbesar p-5 tablet:p-7 flex flex-col gap-5 bg-white">
                 <div className="flex items-center justify-between gap-3 pb-4 border-b border-krem-200">
                   <div className="flex items-center gap-3">
                     <span className="inline-flex items-center justify-center w-11 h-11 rounded-sedang bg-hijau-50 text-hijau-700 shrink-0">
@@ -333,13 +352,13 @@ export function BerandaPage() {
         </section>
 
         {/* 2. Seksi Cara Kerja */}
-        <section id="cara-kerja" className="bg-krem-100 border-y border-krem-200 py-12 md:py-16">
-          <div className="max-w-[1280px] mx-auto px-4 md:px-6 flex flex-col gap-8">
-            <h2 className="text-[28px] leading-[36px] font-bold text-teks-900">
+        <section id="cara-kerja" className="bg-krem-100 border-y border-krem-200 py-10 tablet:py-16">
+          <div className="max-w-[1280px] mx-auto px-4 tablet:px-6 flex flex-col gap-8">
+            <h2 className="text-[24px] leading-[32px] tablet:text-[28px] tablet:leading-[36px] font-bold text-teks-900">
               Tiga Langkah Mudah Berbagi Sisa Pangan
             </h2>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 tablet:grid-cols-3 gap-6">
               {LANGKAH_PENYALURAN.map((langkah, idx) => {
                 const Ikon = IKON_LANGKAH[idx] || ClipboardList;
                 return (
@@ -369,13 +388,13 @@ export function BerandaPage() {
         </section>
 
         {/* 3. Seksi Peran Pengguna (Pemasok & Penerima — istilah baku D-25) */}
-        <section id="peran-pengguna" className="max-w-[1280px] mx-auto px-4 md:px-6 py-12 md:py-16">
+        <section id="peran-pengguna" className="max-w-[1280px] mx-auto px-4 tablet:px-6 py-10 tablet:py-16">
           <div className="flex flex-col gap-8">
-            <h2 className="text-[28px] leading-[36px] font-bold text-teks-900">
+            <h2 className="text-[24px] leading-[32px] tablet:text-[28px] tablet:leading-[36px] font-bold text-teks-900">
               Peran dalam Ekosistem BumiKembali
             </h2>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 desktop:grid-cols-2 gap-6">
               {/* Kartu Pemasok */}
               <Card className="flex flex-col justify-between gap-5">
                 <div className="flex flex-col gap-4">
@@ -467,13 +486,13 @@ export function BerandaPage() {
         </section>
 
         {/* 4. Seksi Kategori Sisa Pangan */}
-        <section className="max-w-[1280px] mx-auto px-4 md:px-6 pb-12 md:pb-16">
+        <section className="max-w-[1280px] mx-auto px-4 tablet:px-6 pb-10 tablet:pb-16">
           <div className="flex flex-col gap-8">
-            <h2 className="text-[28px] leading-[36px] font-bold text-teks-900">
+            <h2 className="text-[24px] leading-[32px] tablet:text-[28px] tablet:leading-[36px] font-bold text-teks-900">
               Kategori Sisa Pangan yang Diterima
             </h2>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 tablet:grid-cols-3 gap-6">
               {KATEGORI_BERANDA.map((kat, idx) => {
                 const Ikon = IKON_KATEGORI[idx] || Sprout;
                 return (
@@ -500,30 +519,40 @@ export function BerandaPage() {
         </section>
 
         {/* 5. Banner CTA Bawah */}
-        <section className="max-w-[1280px] mx-auto px-4 md:px-6 pb-14">
-          <div className="rounded-xbesar bg-hijau-700 text-white px-6 py-10 md:px-10 md:py-12 text-center flex flex-col items-center gap-6">
-            <h2 className="text-[28px] leading-[36px] md:text-[36px] md:leading-[44px] font-bold max-w-xl">
+        <section className="max-w-[1280px] mx-auto px-4 tablet:px-6 pb-12 tablet:pb-14">
+          <div className="rounded-xbesar bg-hijau-700 text-white px-5 py-8 tablet:px-10 tablet:py-12 text-center flex flex-col items-center gap-6">
+            <h2 className="text-[24px] leading-[32px] tablet:text-[36px] tablet:leading-[44px] font-bold max-w-xl">
               Siap Kembalikan Kebaikan Pangan ke Bumi?
             </h2>
-            <div className="flex flex-wrap items-center justify-center gap-3">
-              <Link to="/daftar?peran=Pemasok" state={{ peran: 'Pemasok' }}>
-                <Button varian="primer">
+            <div className="w-full tablet:w-auto flex flex-col tablet:flex-row tablet:flex-wrap items-stretch tablet:items-center justify-center gap-3">
+              <Link
+                to="/daftar?peran=Pemasok"
+                state={{ peran: 'Pemasok' }}
+                className="block w-full tablet:w-auto"
+              >
+                <Button varian="primer" lebarPenuh>
                   <span>Daftar sebagai Pemasok</span>
-                  <ArrowRight className="w-5 h-5" aria-hidden="true" />
+                  <ArrowRight className="w-5 h-5 shrink-0" aria-hidden="true" />
                 </Button>
               </Link>
-              <Link to="/daftar?peran=Penerima" state={{ peran: 'Penerima' }}>
+              <Link
+                to="/daftar?peran=Penerima"
+                state={{ peran: 'Penerima' }}
+                className="block w-full tablet:w-auto"
+              >
                 <Button
                   varian="garis"
+                  lebarPenuh
                   className="bg-white text-hijau-700 border-white hover:bg-krem-100"
                 >
                   <span>Daftar sebagai Penerima</span>
-                  <ArrowRight className="w-5 h-5" aria-hidden="true" />
+                  <ArrowRight className="w-5 h-5 shrink-0" aria-hidden="true" />
                 </Button>
               </Link>
-              <Link to="/masuk">
+              <Link to="/masuk" className="block w-full tablet:w-auto">
                 <Button
                   varian="garis"
+                  lebarPenuh
                   className="text-white border-white/40 hover:bg-hijau-900"
                 >
                   Masuk ke Akun
@@ -535,8 +564,8 @@ export function BerandaPage() {
       </main>
 
       {/* Footer Publik dengan Tautan Kebijakan Privasi (/kebijakan-privasi) */}
-      <footer className="border-t border-krem-200 bg-krem-50 px-4 md:px-6 py-6">
-        <div className="max-w-[1280px] mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-[14px] leading-[20px] text-teks-600">
+      <footer className="border-t border-krem-200 bg-krem-50 px-4 tablet:px-6 py-6">
+        <div className="max-w-[1280px] mx-auto flex flex-col tablet:flex-row items-start tablet:items-center justify-between gap-4 text-[14px] leading-[20px] text-teks-600">
           <div className="flex items-center gap-2.5">
             <span className="inline-flex items-center justify-center w-7 h-7 rounded-kecil bg-hijau-700 text-white shrink-0">
               <Leaf className="w-4 h-4" aria-hidden="true" />
