@@ -13,11 +13,19 @@ describe('katalog constants & helpers', () => {
     expect(peruntukanBawaanDariTujuan(undefined)).toBe('semua');
   });
 
-  it('menampilkan jarak terbulat dari server tanpa pembulatan ulang (D-27)', () => {
+  it('menampilkan jarak terbulat dari server tanpa pembulatan ulang (D-27, UJI-11)', () => {
     expect(formatJarakDariServer(0)).toBe('Kurang dari 1 km');
+    expect(formatJarakDariServer('0')).toBe('Kurang dari 1 km');
+    expect(formatJarakDariServer(1)).toBe('1 km');
     expect(formatJarakDariServer(3)).toBe('3 km');
+    expect(formatJarakDariServer(5)).toBe('5 km');
+    expect(formatJarakDariServer('5')).toBe('5 km');
+    expect(formatJarakDariServer(9)).toBe('9 km');
+    expect(formatJarakDariServer(10)).toBe('10 km');
     expect(formatJarakDariServer(15)).toBe('15 km');
+    expect(formatJarakDariServer(25)).toBe('25 km');
     expect(formatJarakDariServer(null)).toBeNull();
+    expect(formatJarakDariServer(undefined)).toBeNull();
   });
 
   it('menampilkan sisa waktu dengan presisi menit (D-55)', () => {

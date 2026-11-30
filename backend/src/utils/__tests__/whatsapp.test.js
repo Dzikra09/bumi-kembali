@@ -30,6 +30,12 @@ describe('normalkanNomorWhatsApp', () => {
     expect(normalkanNomorWhatsApp('0812 3456-789')).toBe('628123456789');
   });
 
+  it('membersihkan +62, spasi, strip, dan tanda kurung tanpa menggandakan 62 (UJI-29)', () => {
+    expect(normalkanNomorWhatsApp('+62 (812) 3456-7890')).toBe('6281234567890');
+    expect(normalkanNomorWhatsApp('0812 3456 - 7890')).toBe('6281234567890');
+    expect(normalkanNomorWhatsApp('62 812-3456-7890')).toBe('6281234567890');
+  });
+
   it('mengembalikan string kosong untuk input kosong', () => {
     expect(normalkanNomorWhatsApp('')).toBe('');
   });
@@ -43,6 +49,8 @@ describe('normalkanNomorWhatsApp', () => {
 describe('buatTautanWhatsApp', () => {
   it('membuat tautan wa.me tanpa teks', () => {
     expect(buatTautanWhatsApp('08123456789')).toBe('https://wa.me/628123456789');
+    expect(buatTautanWhatsApp('+62 812-3456-7890')).toBe('https://wa.me/6281234567890');
+    expect(buatTautanWhatsApp('62 812 3456 7890')).toBe('https://wa.me/6281234567890');
   });
 
   it('membuat tautan wa.me dengan teks yang di-encode', () => {
