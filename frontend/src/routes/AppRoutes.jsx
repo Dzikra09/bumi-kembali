@@ -2,7 +2,7 @@ import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { RequireAuth, RequireRole } from '../core/auth';
 import { DaftarPage, MasukPage } from '../features/auth';
-import { ProfilPage } from '../features/akun';
+import { DaftarAkunPage, DetailAkunPage, ProfilPage } from '../features/akun';
 import { BarangSayaPage, UnggahBarangPage } from '../features/barang';
 import { DashboardPemasokPage, DashboardPenerimaPage } from '../features/dashboard';
 import { KatalogPage, DetailBarangPage } from '../features/katalog';
@@ -102,16 +102,8 @@ export function AppRoutes() {
             element={<DetailVerifikasiBarangPage />}
           />
           <Route path="/admin/audit" element={<AuditSisaMasakanPage />} />
-          <Route
-            path="/admin/akun"
-            element={
-              <PlaceholderPage
-                judul="Kelola Akun"
-                kelompok="Admin"
-                keterangan="Segera Hadir — Daftar akun, saring, dan nonaktifkan/aktifkan."
-              />
-            }
-          />
+          <Route path="/admin/akun" element={<DaftarAkunPage />} />
+          <Route path="/admin/akun/:peran/:id" element={<DetailAkunPage />} />
           <Route
             path="/admin/riwayat"
             element={

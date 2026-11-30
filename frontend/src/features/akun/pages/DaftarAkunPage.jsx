@@ -1,0 +1,445 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  AlertCircle,
+  ArrowRight,
+  MapPin,
+  Phone,
+  RefreshCw,
+  Search,
+  Users,
+} from 'lucide-react';
+import { Badge, Button, Card, Pagination } from '../../../components';
+import { LayoutAdmin } from '../../verifikasi';
+import {
+  OPSI_AKTIF_KELOLA_AKUN,
+  OPSI_PERAN_KELOLA_AKUN,
+  OPSI_STATUS_KELOLA_AKUN,
+  buatInisialNama,
+  idAkunDariItem,
+  infoStatusVerifikasiAkun,
+  labelPeranRingkas,
+  peranUrlDariAkun,
+} from '../constants';
+import { ambilPesanGalatAdminAkun, useDaftarAkunAdmin } from '../hooks/useAdminAkunApi';
+
+const PER_HALAMAN = 20;
+
+/**
+ * Halaman Kelola Akun Pengguna Lintas Peran (/admin/akun).
+ * Tata letak menyelaraskan referensi-ui/Admin - Kelola Akun Pengguna.png dengan
+ * aturan Design_System.md Bagian 4, 5, 7, 8 dan keputusan.md D-29, D-53, D-56:
+ * - Tanpa tombol ekspor CSV (D-29), tanpa metrik fiktif, tanpa alamat/koordinat mentah (D-56).
+ * - Filter peran (Semua, Pemasok, Penerima, Admin), status verifikasi, keaktifan, & pencarian nama/email.
+ * - Badge warna mengikuti status_v1_t / status_v3_t / Netral (Pemasok non-Institusi & Admin)
+ *   dan status aktif (Hijau Positif) vs Dinonaktifkan (Merah Negatif).
+ */
+export function DaftarAkunPage() {
+  const [peran, setPeran] = useState('');
+  const [status, setStatus] = useState('');
+  const [aktif, setAktif] = useState('');
+  const [inputCari, setInputCari] = useState('');
+  const [qDebounced, setQDebounced] = useState('');
+  const [halaman, setHalaman] = useState(1);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setQDebounced(inputCari.trim());
+      setHalaman(1);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [inputCari]);
+
+  const { data, isLoading, isFetching, isError, error, refetch } = useDaftarAkunAdmin({
+    peran,
+    status,
+    aktif,
+    q: qDebounced,
+    halaman,
+    perHalaman: PER_HALAMAN,
+  });
+
+  const items = useMemo(() => data?.items || [], [data?.items]);
+  const meta = data?.meta || { halaman: 1, perHalaman: PER_HALAMAN, total: 0 };
+  const totalHalaman = Math.max(
+    1,
+    Math.ceil((meta.total || 0) / (meta.perHalaman || PER_HALAMAN))
+  );
+  const infoGalat = isError ? ambilPesanGalatAdminAkun(error) : null;
+  const adaFilterAktif = Boolean(peran || status || aktif !== '' || qDebounced);
+
+  function resetSemuaFilter() {
+    setPeran('');
+    setStatus('');
+    setAktif('');
+    setInputCari('');
+    setQDebounced('');
+    setHalaman(1);
+  }
+
+  return (
+    <LayoutAdmin>
+      <div className="flex flex-col gap-6">
+        {/* Header Halaman (selaras referensi-ui & Design_System.md) */}
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex flex-col gap-1">
+            <div className="inline-flex items-center gap-1.5 text-[12px] leading-[16px] font-semibold uppercase tracking-wide text-hijau-700">
+              <Users className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>Tata Kelola Akun Pengguna</span>
+            </div>
+            <h1 className="text-[28px] leading-[36px] md:text-[36px] md:leading-[44px] font-bold text-teks-900">
+              Manajemen Akun Pengguna Lintas Peran
+            </h1>
+            <p className="text-[16px] leading-[24px] text-teks-600 max-w-3xl">
+              Pantau status verifikasi, keaktifan, dan akses akun Admin, Pemasok, serta Penerima
+              dalam satu daftar terpadu.
+            </p>
+          </div>
+
+          <Button varian="garis" onClick={() => refetch()} disabled={isFetching}>
+            <RefreshCw
+              className={`w-4 h-4 ${isFetching ? 'animate-spin' : ''}`}
+              aria-hidden="true"
+            />
+            <span>Perbarui Daftar</span>
+          </Button>
+        </div>
+
+        {/* Bar Filter Peran, Pencarian Nama/Email, Status, dan Keaktifan */}
+        <Card className="flex flex-col gap-4">
+          <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+            {/* Tab Pilihan Peran */}
+            <div
+              role="tablist"
+              aria-label="Filter peran akun"
+              className="inline-flex flex-wrap items-center gap-2 p-1.5 rounded-besar bg-krem-100 border border-krem-200 w-fit"
+            >
+              {OPSI_PERAN_KELOLA_AKUN.map((opsi) => {
+                const terpilih = peran === opsi.nilai;
+                return (
+                  <button
+                    key={opsi.label}
+                    type="button"
+                    role="tab"
+                    aria-selected={terpilih}
+                    onClick={() => {
+                      setPeran(opsi.nilai);
+                      setHalaman(1);
+                    }}
+                    className={[
+                      'inline-flex items-center min-h-[44px] px-4 rounded-sedang text-[15px] leading-[22px] font-semibold transition-colors',
+                      'focus-visible:outline focus-visible:outline-2 focus-visible:outline-hijau-500',
+                      terpilih
+                        ? 'bg-hijau-700 text-white'
+                        : 'text-teks-600 hover:text-teks-900 hover:bg-krem-200/70',
+                    ].join(' ')}
+                  >
+                    {opsi.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Pencarian Nama / Email */}
+            <div className="relative flex-1 xl:max-w-md">
+              <Search
+                className="w-5 h-5 text-teks-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={inputCari}
+                onChange={(e) => setInputCari(e.target.value)}
+                placeholder="Cari nama atau email akun..."
+                aria-label="Cari nama atau email akun"
+                className="w-full min-h-[44px] pl-11 pr-4 py-2 rounded-kecil bg-krem-100 text-[16px] leading-[24px] text-teks-900 placeholder:text-teks-400 border border-krem-200 focus:outline-none focus:ring-2 focus:ring-hijau-500"
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-krem-200">
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-col gap-1">
+                <label
+                  htmlFor="filter-status-akun"
+                  className="text-[12px] leading-[16px] font-semibold text-teks-600"
+                >
+                  Status Verifikasi
+                </label>
+                <select
+                  id="filter-status-akun"
+                  value={status}
+                  onChange={(e) => {
+                    setStatus(e.target.value);
+                    setHalaman(1);
+                  }}
+                  className="min-h-[44px] px-3.5 py-2 rounded-kecil bg-krem-100 text-[15px] leading-[22px] font-medium text-teks-900 border border-krem-200 focus:outline-none focus:ring-2 focus:ring-hijau-500"
+                >
+                  {OPSI_STATUS_KELOLA_AKUN.map((opsi) => (
+                    <option key={opsi.label} value={opsi.nilai}>
+                      {opsi.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="flex flex-col gap-1">
+                <label
+                  htmlFor="filter-aktif-akun"
+                  className="text-[12px] leading-[16px] font-semibold text-teks-600"
+                >
+                  Status Aktif
+                </label>
+                <select
+                  id="filter-aktif-akun"
+                  value={aktif}
+                  onChange={(e) => {
+                    setAktif(e.target.value);
+                    setHalaman(1);
+                  }}
+                  className="min-h-[44px] px-3.5 py-2 rounded-kecil bg-krem-100 text-[15px] leading-[22px] font-medium text-teks-900 border border-krem-200 focus:outline-none focus:ring-2 focus:ring-hijau-500"
+                >
+                  {OPSI_AKTIF_KELOLA_AKUN.map((opsi) => (
+                    <option key={opsi.label} value={opsi.nilai}>
+                      {opsi.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {adaFilterAktif ? (
+                <div className="sm:self-end">
+                  <Button varian="garis" onClick={resetSemuaFilter}>
+                    Reset Filter
+                  </Button>
+                </div>
+              ) : null}
+            </div>
+
+            {!isLoading && !isError ? (
+              <p className="text-[14px] leading-[20px] text-teks-600 tabular-nums">
+                Menampilkan <strong className="font-semibold text-teks-900">{items.length}</strong>{' '}
+                dari <strong className="font-semibold text-teks-900">{meta.total}</strong> akun
+                terdaftar
+              </p>
+            ) : null}
+          </div>
+        </Card>
+
+        {/* Konten Daftar Akun */}
+        {isLoading ? (
+          <Card className="animate-pulse flex flex-col gap-3">
+            {[1, 2, 3, 4].map((idx) => (
+              <div key={idx} className="h-16 rounded-kecil bg-krem-100" />
+            ))}
+          </Card>
+        ) : isError ? (
+          <Card className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="flex items-start gap-3">
+              <AlertCircle className="w-5 h-5 text-merah-700 shrink-0 mt-0.5" aria-hidden="true" />
+              <p className="text-[16px] leading-[24px] font-semibold text-merah-700">
+                {infoGalat?.pesan || 'Gagal memuat daftar akun pengguna.'}
+              </p>
+            </div>
+            <Button varian="sekunder" onClick={() => refetch()}>
+              Coba Lagi
+            </Button>
+          </Card>
+        ) : items.length === 0 ? (
+          <Card className="py-12 text-center flex flex-col items-center gap-3">
+            <Users className="w-10 h-10 text-hijau-700" aria-hidden="true" />
+            <h2 className="text-[22px] leading-[30px] font-semibold text-teks-900">
+              Tidak ada akun yang sesuai dengan filter
+            </h2>
+            <p className="text-[16px] leading-[24px] text-teks-600 max-w-lg">
+              {adaFilterAktif
+                ? 'Ubah kata kunci pencarian atau setel ulang filter peran, status, dan keaktifan.'
+                : 'Belum ada akun terdaftar pada sistem.'}
+            </p>
+            {adaFilterAktif ? (
+              <Button varian="garis" onClick={resetSemuaFilter}>
+                Reset Semua Filter
+              </Button>
+            ) : null}
+          </Card>
+        ) : (
+          <div className="flex flex-col gap-4">
+            {/* Tabel Desktop (selaras referensi-ui/Admin - Kelola Akun Pengguna.png) */}
+            <Card className="hidden lg:block overflow-x-auto p-0 md:p-0">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-krem-200 bg-krem-100 text-[12px] leading-[16px] font-semibold uppercase tracking-wide text-teks-600">
+                    <th className="px-5 py-3.5">Pengguna &amp; ID</th>
+                    <th className="px-5 py-3.5">Peran &amp; Wilayah Tampil</th>
+                    <th className="px-5 py-3.5">Kontak Resmi</th>
+                    <th className="px-5 py-3.5">Status Verifikasi</th>
+                    <th className="px-5 py-3.5">Keaktifan</th>
+                    <th className="px-5 py-3.5 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-krem-200 text-[16px] leading-[24px]">
+                  {items.map((item) => {
+                    const idAkun = idAkunDariItem(item);
+                    const peranUrl = peranUrlDariAkun(item);
+                    const detailPath = `/admin/akun/${peranUrl}/${encodeURIComponent(idAkun)}`;
+                    const infoStatus = infoStatusVerifikasiAkun(item);
+                    const inisial = buatInisialNama(item.nama);
+
+                    return (
+                      <tr
+                        key={`${item.peran}-${idAkun}`}
+                        className="hover:bg-krem-50 transition-colors"
+                      >
+                        <td className="px-5 py-4 align-top">
+                          <div className="flex items-center gap-3">
+                            <span
+                              aria-hidden="true"
+                              className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-krem-100 border border-krem-200 text-[14px] font-bold text-hijau-700 shrink-0"
+                            >
+                              {inisial}
+                            </span>
+                            <div className="min-w-0 flex flex-col">
+                              <span className="font-semibold text-teks-900">{item.nama}</span>
+                              <span className="text-[13px] leading-[18px] text-teks-600 tabular-nums">
+                                {item.peran} • ID #{idAkun}
+                              </span>
+                            </div>
+                          </div>
+                        </td>
+
+                        <td className="px-5 py-4 align-top">
+                          <div className="flex flex-col gap-0.5">
+                            <span className="font-medium text-teks-900">
+                              {labelPeranRingkas(item)}
+                            </span>
+                            {item.area_tampil ? (
+                              <span className="inline-flex items-center gap-1 text-[13px] leading-[18px] text-teks-600">
+                                <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                                <span>{item.area_tampil}</span>
+                              </span>
+                            ) : (
+                              <span className="text-[13px] leading-[18px] text-teks-400">
+                                Alamat lengkap di detail akun
+                              </span>
+                            )}
+                          </div>
+                        </td>
+
+                        <td className="px-5 py-4 align-top">
+                          <div className="flex flex-col gap-0.5">
+                            <span className="text-[15px] leading-[22px] font-medium text-teks-900 break-all">
+                              {item.email}
+                            </span>
+                            <span className="inline-flex items-center gap-1 text-[13px] leading-[18px] text-teks-600 tabular-nums">
+                              <Phone className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                              <span>{item.kontak || '-'}</span>
+                            </span>
+                          </div>
+                        </td>
+
+                        <td className="px-5 py-4 align-top whitespace-nowrap">
+                          <Badge
+                            status={infoStatus.statusBadge}
+                            jenisEnum={infoStatus.jenisEnum}
+                          >
+                            {infoStatus.label}
+                          </Badge>
+                        </td>
+
+                        <td className="px-5 py-4 align-top whitespace-nowrap">
+                          <Badge
+                            status={item.aktif ? 'Diaktifkan' : 'Dinonaktifkan'}
+                            jenisEnum="hasil_verifikasi_t"
+                          >
+                            {item.aktif ? 'Aktif' : 'Dinonaktifkan'}
+                          </Badge>
+                        </td>
+
+                        <td className="px-5 py-4 align-top text-right whitespace-nowrap">
+                          <Link to={detailPath}>
+                            <Button varian="garis">
+                              <span>Detail</span>
+                              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                            </Button>
+                          </Link>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </Card>
+
+            {/* Daftar Kartu Mobile & Tablet (<lg, NFR-04) */}
+            <div className="lg:hidden flex flex-col gap-3">
+              {items.map((item) => {
+                const idAkun = idAkunDariItem(item);
+                const peranUrl = peranUrlDariAkun(item);
+                const detailPath = `/admin/akun/${peranUrl}/${encodeURIComponent(idAkun)}`;
+                const infoStatus = infoStatusVerifikasiAkun(item);
+                const inisial = buatInisialNama(item.nama);
+
+                return (
+                  <Card key={`${item.peran}-${idAkun}`} className="flex flex-col gap-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span
+                          aria-hidden="true"
+                          className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-krem-100 border border-krem-200 text-[14px] font-bold text-hijau-700 shrink-0"
+                        >
+                          {inisial}
+                        </span>
+                        <div className="min-w-0">
+                          <span className="text-[12px] leading-[16px] font-semibold text-hijau-700 tabular-nums">
+                            {labelPeranRingkas(item)} • ID #{idAkun}
+                          </span>
+                          <h2 className="text-[18px] leading-[26px] font-semibold text-teks-900">
+                            {item.nama}
+                          </h2>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge status={infoStatus.statusBadge} jenisEnum={infoStatus.jenisEnum}>
+                        {infoStatus.label}
+                      </Badge>
+                      <Badge
+                        status={item.aktif ? 'Diaktifkan' : 'Dinonaktifkan'}
+                        jenisEnum="hasil_verifikasi_t"
+                      >
+                        {item.aktif ? 'Aktif' : 'Dinonaktifkan'}
+                      </Badge>
+                    </div>
+
+                    <div className="rounded-kecil bg-krem-100 px-3 py-2 text-[14px] leading-[20px] text-teks-600 flex flex-col gap-1">
+                      <p className="text-teks-900 font-medium break-all">{item.email}</p>
+                      <p className="tabular-nums">WhatsApp: {item.kontak || '-'}</p>
+                      {item.area_tampil ? <p>Wilayah tampil: {item.area_tampil}</p> : null}
+                    </div>
+
+                    <Link to={detailPath} className="w-full">
+                      <Button varian="sekunder" lebarPenuh>
+                        <span>Lihat Detail Akun</span>
+                        <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                      </Button>
+                    </Link>
+                  </Card>
+                );
+              })}
+            </div>
+
+            <Pagination
+              halamanAktif={meta.halaman || halaman}
+              totalHalaman={totalHalaman}
+              onPindahHalaman={(halBaru) => {
+                setHalaman(halBaru);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            />
+          </div>
+        )}
+      </div>
+    </LayoutAdmin>
+  );
+}
