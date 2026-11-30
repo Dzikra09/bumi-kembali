@@ -16,6 +16,7 @@ import {
   OPSI_PERAN_KELOLA_AKUN,
   OPSI_STATUS_KELOLA_AKUN,
   buatInisialNama,
+  formatLabelKartuAkunD53,
   idAkunDariItem,
   infoStatusVerifikasiAkun,
   labelPeranRingkas,
@@ -81,13 +82,13 @@ export function DaftarAkunPage() {
     <LayoutAdmin>
       <div className="flex flex-col gap-6">
         {/* Header Halaman (selaras referensi-ui & Design_System.md) */}
-        <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex flex-col tablet:flex-row tablet:items-start tablet:justify-between gap-4">
           <div className="flex flex-col gap-1">
             <div className="inline-flex items-center gap-1.5 text-[12px] leading-[16px] font-semibold uppercase tracking-wide text-hijau-700">
               <Users className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Tata Kelola Akun Pengguna</span>
             </div>
-            <h1 className="text-[28px] leading-[36px] md:text-[36px] md:leading-[44px] font-bold text-teks-900">
+            <h1 className="text-[28px] leading-[36px] tablet:text-[36px] tablet:leading-[44px] font-bold text-teks-900 break-words">
               Manajemen Akun Pengguna Lintas Peran
             </h1>
             <p className="text-[16px] leading-[24px] text-teks-600 max-w-3xl">
@@ -96,23 +97,25 @@ export function DaftarAkunPage() {
             </p>
           </div>
 
-          <Button varian="garis" onClick={() => refetch()} disabled={isFetching}>
-            <RefreshCw
-              className={`w-4 h-4 ${isFetching ? 'animate-spin' : ''}`}
-              aria-hidden="true"
-            />
-            <span>Perbarui Daftar</span>
-          </Button>
+          <div className="w-full tablet:w-auto shrink-0">
+            <Button varian="garis" lebarPenuh onClick={() => refetch()} disabled={isFetching}>
+              <RefreshCw
+                className={`w-4 h-4 shrink-0 ${isFetching ? 'animate-spin' : ''}`}
+                aria-hidden="true"
+              />
+              <span>Perbarui Daftar</span>
+            </Button>
+          </div>
         </div>
 
         {/* Bar Filter Peran, Pencarian Nama/Email, Status, dan Keaktifan */}
         <Card className="flex flex-col gap-4">
-          <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+          <div className="flex flex-col desktop:flex-row desktop:items-center justify-between gap-4">
             {/* Tab Pilihan Peran */}
             <div
               role="tablist"
               aria-label="Filter peran akun"
-              className="inline-flex flex-wrap items-center gap-2 p-1.5 rounded-besar bg-krem-100 border border-krem-200 w-fit"
+              className="flex flex-wrap items-center gap-2 p-1.5 rounded-besar bg-krem-100 border border-krem-200 w-full tablet:w-fit"
             >
               {OPSI_PERAN_KELOLA_AKUN.map((opsi) => {
                 const terpilih = peran === opsi.nilai;
@@ -157,9 +160,9 @@ export function DaftarAkunPage() {
             </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-krem-200">
-            <div className="flex flex-wrap items-center gap-3">
-              <div className="flex flex-col gap-1">
+          <div className="flex flex-col tablet:flex-row tablet:items-center justify-between gap-3 pt-3 border-t border-krem-200">
+            <div className="grid grid-cols-1 tablet:flex tablet:flex-wrap tablet:items-end gap-3 w-full tablet:w-auto">
+              <div className="flex flex-col gap-1 w-full tablet:w-auto">
                 <label
                   htmlFor="filter-status-akun"
                   className="text-[12px] leading-[16px] font-semibold text-teks-600"
@@ -173,7 +176,7 @@ export function DaftarAkunPage() {
                     setStatus(e.target.value);
                     setHalaman(1);
                   }}
-                  className="min-h-[44px] px-3.5 py-2 rounded-kecil bg-krem-100 text-[15px] leading-[22px] font-medium text-teks-900 border border-krem-200 focus:outline-none focus:ring-2 focus:ring-hijau-500"
+                  className="w-full tablet:w-auto min-h-[44px] px-3.5 py-2 rounded-kecil bg-krem-100 text-[15px] leading-[22px] font-medium text-teks-900 border border-krem-200 focus:outline-none focus:ring-2 focus:ring-hijau-500"
                 >
                   {OPSI_STATUS_KELOLA_AKUN.map((opsi) => (
                     <option key={opsi.label} value={opsi.nilai}>
@@ -183,7 +186,7 @@ export function DaftarAkunPage() {
                 </select>
               </div>
 
-              <div className="flex flex-col gap-1">
+              <div className="flex flex-col gap-1 w-full tablet:w-auto">
                 <label
                   htmlFor="filter-aktif-akun"
                   className="text-[12px] leading-[16px] font-semibold text-teks-600"
@@ -197,7 +200,7 @@ export function DaftarAkunPage() {
                     setAktif(e.target.value);
                     setHalaman(1);
                   }}
-                  className="min-h-[44px] px-3.5 py-2 rounded-kecil bg-krem-100 text-[15px] leading-[22px] font-medium text-teks-900 border border-krem-200 focus:outline-none focus:ring-2 focus:ring-hijau-500"
+                  className="w-full tablet:w-auto min-h-[44px] px-3.5 py-2 rounded-kecil bg-krem-100 text-[15px] leading-[22px] font-medium text-teks-900 border border-krem-200 focus:outline-none focus:ring-2 focus:ring-hijau-500"
                 >
                   {OPSI_AKTIF_KELOLA_AKUN.map((opsi) => (
                     <option key={opsi.label} value={opsi.nilai}>
@@ -208,8 +211,8 @@ export function DaftarAkunPage() {
               </div>
 
               {adaFilterAktif ? (
-                <div className="sm:self-end">
-                  <Button varian="garis" onClick={resetSemuaFilter}>
+                <div className="w-full tablet:w-auto tablet:self-end">
+                  <Button varian="garis" lebarPenuh onClick={resetSemuaFilter}>
                     Reset Filter
                   </Button>
                 </div>
@@ -265,7 +268,7 @@ export function DaftarAkunPage() {
         ) : (
           <div className="flex flex-col gap-4">
             {/* Tabel Desktop (selaras referensi-ui/Admin - Kelola Akun Pengguna.png) */}
-            <Card className="hidden lg:block overflow-x-auto p-0 md:p-0">
+            <Card className="hidden desktop:block overflow-x-auto p-0 tablet:p-0">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-krem-200 bg-krem-100 text-[12px] leading-[16px] font-semibold uppercase tracking-wide text-teks-600">
@@ -370,43 +373,52 @@ export function DaftarAkunPage() {
               </table>
             </Card>
 
-            {/* Daftar Kartu Mobile & Tablet (<lg, NFR-04) */}
-            <div className="lg:hidden flex flex-col gap-3">
+            {/* Daftar Kartu Mobile & Tablet (<desktop, Design_System.md Bag. 5: bukan tabel bergulir ke samping; label D-53) */}
+            <div className="desktop:hidden flex flex-col gap-3">
               {items.map((item) => {
                 const idAkun = idAkunDariItem(item);
                 const peranUrl = peranUrlDariAkun(item);
                 const detailPath = `/admin/akun/${peranUrl}/${encodeURIComponent(idAkun)}`;
                 const infoStatus = infoStatusVerifikasiAkun(item);
                 const inisial = buatInisialNama(item.nama);
+                const labelKartuD53 = formatLabelKartuAkunD53(item);
 
                 return (
                   <Card key={`${item.peran}-${idAkun}`} className="flex flex-col gap-3">
                     <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-center gap-3 min-w-0">
+                      <div className="flex items-start gap-3 min-w-0">
                         <span
                           aria-hidden="true"
-                          className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-krem-100 border border-krem-200 text-[14px] font-bold text-hijau-700 shrink-0"
+                          className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-krem-100 border border-krem-200 text-[14px] font-bold text-hijau-700 shrink-0 mt-0.5"
                         >
                           {inisial}
                         </span>
                         <div className="min-w-0">
-                          <span className="text-[12px] leading-[16px] font-semibold text-hijau-700 tabular-nums">
-                            {labelPeranRingkas(item)} • ID #{idAkun}
-                          </span>
-                          <h2 className="text-[18px] leading-[26px] font-semibold text-teks-900">
+                          <p className="text-[12px] leading-[16px] font-semibold text-hijau-700 break-words">
+                            {labelKartuD53}
+                          </p>
+                          <h2 className="text-[18px] leading-[26px] font-semibold text-teks-900 break-words">
                             {item.nama}
                           </h2>
+                          <span className="text-[12px] leading-[16px] text-teks-600 tabular-nums">
+                            {labelPeranRingkas(item)} • ID #{idAkun}
+                          </span>
                         </div>
                       </div>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
-                      <Badge status={infoStatus.statusBadge} jenisEnum={infoStatus.jenisEnum}>
+                      <Badge
+                        status={infoStatus.statusBadge}
+                        jenisEnum={infoStatus.jenisEnum}
+                        className="shrink-0 whitespace-nowrap"
+                      >
                         {infoStatus.label}
                       </Badge>
                       <Badge
                         status={item.aktif ? 'Diaktifkan' : 'Dinonaktifkan'}
                         jenisEnum="hasil_verifikasi_t"
+                        className="shrink-0 whitespace-nowrap"
                       >
                         {item.aktif ? 'Aktif' : 'Dinonaktifkan'}
                       </Badge>
@@ -415,13 +427,13 @@ export function DaftarAkunPage() {
                     <div className="rounded-kecil bg-krem-100 px-3 py-2 text-[14px] leading-[20px] text-teks-600 flex flex-col gap-1">
                       <p className="text-teks-900 font-medium break-all">{item.email}</p>
                       <p className="tabular-nums">WhatsApp: {item.kontak || '-'}</p>
-                      {item.area_tampil ? <p>Wilayah tampil: {item.area_tampil}</p> : null}
+                      {item.area_tampil ? <p className="break-words">Wilayah tampil: {item.area_tampil}</p> : null}
                     </div>
 
-                    <Link to={detailPath} className="w-full">
+                    <Link to={detailPath} className="block w-full">
                       <Button varian="sekunder" lebarPenuh>
                         <span>Lihat Detail Akun</span>
-                        <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                        <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
                       </Button>
                     </Link>
                   </Card>

@@ -154,47 +154,49 @@ export function DetailVerifikasiAkunPage() {
         </div>
 
         {isLoading ? (
-          <Card className="animate-pulse grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-7 flex flex-col gap-4">
+          <Card className="animate-pulse grid grid-cols-1 desktop:grid-cols-12 gap-6">
+            <div className="desktop:col-span-7 flex flex-col gap-4">
               <div className="h-8 w-1/2 rounded-kecil bg-krem-100" />
               <div className="h-36 rounded-kecil bg-krem-100" />
               <div className="h-44 rounded-kecil bg-krem-100" />
             </div>
-            <div className="lg:col-span-5 h-80 rounded-kecil bg-krem-100" />
+            <div className="desktop:col-span-5 h-80 rounded-kecil bg-krem-100" />
           </Card>
         ) : isError || !akun ? (
-          <Card className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <Card className="flex flex-col tablet:flex-row items-stretch tablet:items-center justify-between gap-4">
             <div className="flex items-start gap-3">
               <AlertCircle className="w-5 h-5 text-merah-700 shrink-0 mt-0.5" aria-hidden="true" />
               <p className="text-[16px] leading-[24px] font-semibold text-merah-700">
                 {infoGalat?.pesan || 'Data akun tidak ditemukan.'}
               </p>
             </div>
-            <div className="flex items-center gap-2">
-              <Button varian="garis" onClick={() => refetch()}>
-                Coba Lagi
-              </Button>
-              <Link to="/admin/verifikasi/akun">
-                <Button varian="sekunder">Ke Antrean</Button>
+            <div className="flex flex-col tablet:flex-row items-stretch tablet:items-center gap-2 w-full tablet:w-auto">
+              <div className="w-full tablet:w-auto">
+                <Button varian="garis" lebarPenuh onClick={() => refetch()}>
+                  Coba Lagi
+                </Button>
+              </div>
+              <Link to="/admin/verifikasi/akun" className="w-full tablet:w-auto">
+                <Button varian="sekunder" lebarPenuh>Ke Antrean</Button>
               </Link>
             </div>
           </Card>
         ) : (
           <>
             {/* Header Detail Akun */}
-            <Card className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div className="flex flex-col gap-2">
+            <Card className="flex flex-col tablet:flex-row tablet:items-center justify-between gap-4">
+              <div className="flex flex-col gap-2 min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-[14px] leading-[20px] font-semibold text-hijau-700 tabular-nums">
                     {adalahPemasok ? 'V3 • Akun Pemasok Institusi' : 'V1 • Akun Penerima'} • #
                     {akun.id_pemasok || akun.id_penerima || id}
                   </span>
-                  <Badge status={statusAkun} jenisEnum={jenisEnumStatus} />
+                  <Badge status={statusAkun} jenisEnum={jenisEnumStatus} className="shrink-0 whitespace-nowrap" />
                   {akun.aktif === false ? (
-                    <Badge status="Dinonaktifkan" jenisEnum="hasil_verifikasi_t" />
+                    <Badge status="Dinonaktifkan" jenisEnum="hasil_verifikasi_t" className="shrink-0 whitespace-nowrap" />
                   ) : null}
                 </div>
-                <h1 className="text-[28px] leading-[36px] font-bold text-teks-900">
+                <h1 className="text-[24px] leading-[32px] tablet:text-[28px] tablet:leading-[36px] font-bold text-teks-900 break-words">
                   {akun.nama}
                 </h1>
                 {akun.persetujuan_privasi_pada ? (
@@ -205,33 +207,39 @@ export function DetailVerifikasiAkunPage() {
               </div>
 
               {/* Tombol Aksi Satu Akun Per Aksi (D-37) */}
-              <div className="flex flex-wrap items-center gap-3">
-                <Button
-                  varian="destruktif"
-                  disabled={!bisaPutuskan}
-                  penjelasanNonaktif={
-                    !bisaPutuskan ? `Status saat ini: ${statusAkun}.` : ''
-                  }
-                  onClick={() => bukaModalKeputusan('Ditolak')}
-                >
-                  <XCircle className="w-5 h-5" aria-hidden="true" />
-                  <span>Tolak</span>
-                </Button>
+              <div className="flex flex-col tablet:flex-row items-stretch tablet:items-center gap-3 w-full tablet:w-auto shrink-0">
+                <div className="w-full tablet:w-auto">
+                  <Button
+                    varian="destruktif"
+                    lebarPenuh
+                    disabled={!bisaPutuskan}
+                    penjelasanNonaktif={
+                      !bisaPutuskan ? `Status saat ini: ${statusAkun}.` : ''
+                    }
+                    onClick={() => bukaModalKeputusan('Ditolak')}
+                  >
+                    <XCircle className="w-5 h-5 shrink-0" aria-hidden="true" />
+                    <span>Tolak</span>
+                  </Button>
+                </div>
 
-                <Button
-                  varian="sekunder"
-                  disabled={!bisaPutuskan}
-                  onClick={() => bukaModalKeputusan('Disetujui')}
-                >
-                  <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
-                  <span>Setujui</span>
-                </Button>
+                <div className="w-full tablet:w-auto">
+                  <Button
+                    varian="sekunder"
+                    lebarPenuh
+                    disabled={!bisaPutuskan}
+                    onClick={() => bukaModalKeputusan('Disetujui')}
+                  >
+                    <CheckCircle2 className="w-5 h-5 shrink-0" aria-hidden="true" />
+                    <span>Setujui</span>
+                  </Button>
+                </div>
               </div>
             </Card>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div className="grid grid-cols-1 desktop:grid-cols-12 gap-6 items-start">
               {/* Kolom Kiri: Data Akun Lengkap (termasuk alamat & koordinat mentah D-56) + Riwayat (FR-65) */}
-              <div className="lg:col-span-7 flex flex-col gap-6">
+              <div className="desktop:col-span-7 flex flex-col gap-6">
                 <Card className="flex flex-col gap-4">
                   <div className="flex items-center gap-2">
                     <ShieldCheck className="w-5 h-5 text-hijau-700" aria-hidden="true" />
@@ -240,8 +248,8 @@ export function DetailVerifikasiAkunPage() {
                     </h2>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <Card varian="sekunder" className="p-4 md:p-4 flex flex-col gap-1">
+                  <div className="grid grid-cols-1 tablet:grid-cols-2 gap-4">
+                    <Card varian="sekunder" className="p-4 tablet:p-4 flex flex-col gap-1">
                       <span className="inline-flex items-center gap-1.5 text-[12px] leading-[16px] font-semibold uppercase text-teks-600">
                         <Mail className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Email Akun</span>
@@ -251,7 +259,7 @@ export function DetailVerifikasiAkunPage() {
                       </span>
                     </Card>
 
-                    <Card varian="sekunder" className="p-4 md:p-4 flex flex-col gap-1">
+                    <Card varian="sekunder" className="p-4 tablet:p-4 flex flex-col gap-1">
                       <span className="inline-flex items-center gap-1.5 text-[12px] leading-[16px] font-semibold uppercase text-teks-600">
                         <Phone className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Kontak WhatsApp</span>
@@ -261,7 +269,7 @@ export function DetailVerifikasiAkunPage() {
                       </span>
                     </Card>
 
-                    <Card varian="sekunder" className="p-4 md:p-4 flex flex-col gap-1">
+                    <Card varian="sekunder" className="p-4 tablet:p-4 flex flex-col gap-1">
                       <span className="text-[12px] leading-[16px] font-semibold uppercase text-teks-600">
                         {adalahPemasok ? 'Tipe Pemasok' : 'Tujuan Pemanfaatan'}
                       </span>
@@ -271,7 +279,7 @@ export function DetailVerifikasiAkunPage() {
                     </Card>
 
                     {adalahPemasok ? (
-                      <Card varian="sekunder" className="p-4 md:p-4 flex flex-col gap-1">
+                      <Card varian="sekunder" className="p-4 tablet:p-4 flex flex-col gap-1">
                         <span className="text-[12px] leading-[16px] font-semibold uppercase text-teks-600">
                           Wilayah Tampil Publik
                         </span>
@@ -296,7 +304,7 @@ export function DetailVerifikasiAkunPage() {
                       </div>
                     </div>
 
-                    <div className="pt-3 border-t border-krem-200 grid grid-cols-1 sm:grid-cols-2 gap-3 text-[14px] leading-[20px]">
+                    <div className="pt-3 border-t border-krem-200 grid grid-cols-1 tablet:grid-cols-2 gap-3 text-[14px] leading-[20px]">
                       <div>
                         <span className="text-teks-600 block">Koordinat Mentah (Lat, Lon):</span>
                         <span className="font-semibold text-teks-900 tabular-nums">
@@ -382,9 +390,9 @@ export function DetailVerifikasiAkunPage() {
               </div>
 
               {/* Kolom Kanan: Berkas Bukti Kegiatan / Legitimasi (URL Bertanda Tangan) */}
-              <div className="lg:col-span-5 flex flex-col gap-4">
+              <div className="desktop:col-span-5 flex flex-col gap-4">
                 <Card className="flex flex-col gap-4">
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <h2 className="text-[22px] leading-[30px] font-semibold text-teks-900">
                       {adalahPemasok ? 'Bukti Legitimasi Lembaga' : 'Bukti Kegiatan Penerima'}
                     </h2>
