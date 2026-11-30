@@ -156,7 +156,7 @@ export function DetailBarangPage() {
     <div className="min-h-screen bg-krem-50 text-teks-900">
       <NavigasiPeran />
 
-      <main className="max-w-[1280px] mx-auto px-4 md:px-6 py-6 md:py-8 flex flex-col gap-6">
+      <main className="max-w-[1280px] mx-auto px-4 tablet:px-6 py-6 tablet:py-8 flex flex-col gap-6">
         {/* Tautan Kembali */}
         <div>
           <Link
@@ -169,9 +169,9 @@ export function DetailBarangPage() {
         </div>
 
         {isLoading ? (
-          <Card className="animate-pulse grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-6 h-80 rounded-sedang bg-krem-100" />
-            <div className="lg:col-span-6 flex flex-col gap-4">
+          <Card className="animate-pulse grid grid-cols-1 desktop:grid-cols-12 gap-6">
+            <div className="desktop:col-span-6 h-80 rounded-sedang bg-krem-100" />
+            <div className="desktop:col-span-6 flex flex-col gap-4">
               <div className="h-6 w-40 rounded-kecil bg-krem-100" />
               <div className="h-9 w-3/4 rounded-kecil bg-krem-100" />
               <div className="h-28 rounded-kecil bg-krem-100" />
@@ -179,7 +179,7 @@ export function DetailBarangPage() {
             </div>
           </Card>
         ) : isError || !barang ? (
-          <Card className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <Card className="flex flex-col tablet:flex-row items-stretch tablet:items-center justify-between gap-4">
             <div className="flex items-start gap-3">
               <AlertTriangle className="w-5 h-5 text-merah-700 shrink-0 mt-0.5" aria-hidden="true" />
               <div className="flex flex-col gap-1">
@@ -191,21 +191,23 @@ export function DetailBarangPage() {
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-2">
-              <Button varian="garis" onClick={() => refetch()}>
-                Muat Ulang
-              </Button>
-              <Link to="/penerima/katalog">
-                <Button varian="sekunder">Ke Katalog</Button>
+            <div className="flex flex-col tablet:flex-row items-stretch tablet:items-center gap-2 w-full tablet:w-auto">
+              <div className="w-full tablet:w-auto">
+                <Button varian="garis" lebarPenuh onClick={() => refetch()}>
+                  Muat Ulang
+                </Button>
+              </div>
+              <Link to="/penerima/katalog" className="w-full tablet:w-auto">
+                <Button varian="sekunder" lebarPenuh>Ke Katalog</Button>
               </Link>
             </div>
           </Card>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            {/* Kolom Kiri: Galeri Foto (hingga 3 foto) + Peringatan Statis FR-39 */}
-            <div className="lg:col-span-6 flex flex-col gap-4">
+          <div className="grid grid-cols-1 desktop:grid-cols-12 gap-6 items-start">
+            {/* Kolom Kiri (Desktop) / Atas (Ponsel): Galeri Foto (hingga 3 foto) + Peringatan Statis FR-39 */}
+            <div className="desktop:col-span-6 flex flex-col gap-4">
               <Card className="flex flex-col gap-4">
-                <div className="relative w-full h-72 sm:h-96 rounded-sedang bg-krem-100 border border-krem-200 flex items-center justify-center overflow-hidden">
+                <div className="relative w-full h-64 tablet:h-96 rounded-sedang bg-krem-100 border border-krem-200 flex items-center justify-center overflow-hidden">
                   {fotoTerpilih?.url ? (
                     <img
                       src={fotoTerpilih.url}
@@ -228,7 +230,7 @@ export function DetailBarangPage() {
 
                 {/* Thumbnail hingga 3 foto */}
                 {daftarFoto.length > 1 ? (
-                  <div className="grid grid-cols-3 gap-3">
+                  <div className="grid grid-cols-3 gap-2.5 tablet:gap-3">
                     {daftarFoto.map((foto, idx) => {
                       const aktif = idx === indeksFotoAktif;
                       return (
@@ -238,7 +240,7 @@ export function DetailBarangPage() {
                           onClick={() => setIndeksFotoAktif(idx)}
                           aria-label={`Pilih foto ${idx + 1} untuk ${barang.nama_barang}`}
                           className={[
-                            'min-h-[44px] h-20 rounded-kecil overflow-hidden border-2 transition-colors',
+                            'min-h-[44px] h-16 tablet:h-20 rounded-kecil overflow-hidden border-2 transition-colors',
                             'focus-visible:outline focus-visible:outline-2 focus-visible:outline-hijau-500',
                             aktif
                               ? 'border-hijau-700 ring-2 ring-hijau-500'
@@ -271,8 +273,8 @@ export function DetailBarangPage() {
               </Card>
             </div>
 
-            {/* Kolom Kanan: Rincian Barang & Form Pemesanan */}
-            <div className="lg:col-span-6 flex flex-col gap-4">
+            {/* Kolom Kanan (Desktop) / Bawah (Ponsel): Rincian Barang & Form Pemesanan */}
+            <div className="desktop:col-span-6 flex flex-col gap-4">
               <Card className="flex flex-col gap-5">
                 {/* Badge Kategori, Peruntukan, Asal Sisa */}
                 <div className="flex flex-wrap items-center gap-2">
@@ -294,14 +296,14 @@ export function DetailBarangPage() {
                   <span className="text-[12px] leading-[16px] font-semibold text-teks-600 tabular-nums">
                     {barang.id_barang}
                   </span>
-                  <h1 className="text-[28px] leading-[36px] font-bold text-teks-900">
+                  <h1 className="text-[24px] leading-[32px] tablet:text-[28px] tablet:leading-[36px] font-bold text-teks-900 break-words">
                     {barang.nama_barang}
                   </h1>
                 </div>
 
                 {/* Ringkasan Kuantitas, Sisa Waktu, Wilayah & Jarak */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <Card varian="sekunder" className="p-4 md:p-4 flex flex-col gap-1">
+                <div className="grid grid-cols-1 tablet:grid-cols-2 gap-3">
+                  <Card varian="sekunder" className="p-4 tablet:p-4 flex flex-col gap-1">
                     <span className="text-[12px] leading-[16px] font-semibold text-teks-600 uppercase">
                       Jumlah Tersisa
                     </span>
@@ -313,7 +315,7 @@ export function DetailBarangPage() {
                     </span>
                   </Card>
 
-                  <Card varian="sekunder" className="p-4 md:p-4 flex flex-col gap-1">
+                  <Card varian="sekunder" className="p-4 tablet:p-4 flex flex-col gap-1">
                     <span className="text-[12px] leading-[16px] font-semibold text-teks-600 uppercase">
                       Batas Waktu Ambil
                     </span>

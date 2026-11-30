@@ -85,15 +85,15 @@ export function DashboardPenerimaPage() {
     <div className="min-h-screen bg-krem-50 text-teks-900">
       <NavigasiPeran />
 
-      <main className="max-w-[1280px] mx-auto px-4 md:px-6 py-6 md:py-8 flex flex-col gap-6 md:gap-8">
+      <main className="max-w-[1280px] mx-auto px-4 tablet:px-6 py-6 tablet:py-8 flex flex-col gap-6 tablet:gap-8">
         {/* Header Sambutan + CTA Utama */}
-        <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex flex-col tablet:flex-row tablet:items-start tablet:justify-between gap-4">
           <div>
             <p className="inline-flex items-center gap-2 text-[14px] leading-[20px] font-semibold text-oranye-700">
               <Calendar className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>{formatHariIniWIB()}</span>
             </p>
-            <h1 className="mt-1 text-[28px] leading-[36px] md:text-[36px] md:leading-[44px] font-bold text-hijau-700">
+            <h1 className="mt-1 text-[28px] leading-[36px] tablet:text-[36px] tablet:leading-[44px] font-bold text-hijau-700 break-words">
               Halo, {namaPenerima}!
             </h1>
             <p className="mt-1 text-[16px] leading-[24px] text-teks-600">
@@ -101,9 +101,9 @@ export function DashboardPenerimaPage() {
             </p>
           </div>
 
-          <Link to="/penerima/katalog" className="inline-flex">
-            <Button varian="primer">
-              <Search className="w-5 h-5" aria-hidden="true" />
+          <Link to="/penerima/katalog" className="w-full tablet:w-auto shrink-0">
+            <Button varian="primer" lebarPenuh>
+              <Search className="w-5 h-5 shrink-0" aria-hidden="true" />
               <span>Cari Barang Tersedia</span>
             </Button>
           </Link>
@@ -113,7 +113,7 @@ export function DashboardPenerimaPage() {
         {tampilBannerV1 ? (
           <div
             role="status"
-            className="flex flex-wrap items-center justify-between gap-4 rounded-besar bg-oranye-100 border border-oranye-300 p-4 md:p-5"
+            className="flex flex-col tablet:flex-row tablet:items-center justify-between gap-4 rounded-besar bg-oranye-100 border border-oranye-300 p-4 tablet:p-5"
           >
             <div className="flex items-start gap-3">
               <AlertCircle
@@ -134,10 +134,10 @@ export function DashboardPenerimaPage() {
               </div>
             </div>
 
-            <Link to="/profil" className="inline-flex">
-              <Button varian="garis">
+            <Link to="/profil" className="w-full tablet:w-auto shrink-0">
+              <Button varian="garis" lebarPenuh>
                 <span>Lihat Status Profil</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
               </Button>
             </Link>
           </div>
@@ -146,13 +146,15 @@ export function DashboardPenerimaPage() {
         {/* Keadaan Error Global */}
         {isError ? (
           <Card>
-            <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex flex-col tablet:flex-row tablet:items-center justify-between gap-4">
               <p className="text-[16px] leading-[24px] text-merah-700 font-medium">
                 {infoGalatApi?.pesan || 'Gagal memuat data dashboard Penerima.'}
               </p>
-              <Button varian="sekunder" onClick={() => refetch()}>
-                Coba Lagi
-              </Button>
+              <div className="w-full tablet:w-auto shrink-0">
+                <Button varian="sekunder" lebarPenuh onClick={() => refetch()}>
+                  Coba Lagi
+                </Button>
+              </div>
             </div>
           </Card>
         ) : null}
@@ -160,7 +162,7 @@ export function DashboardPenerimaPage() {
         {/* Dua Kartu Ringkasan Atas (tanpa estimasi Rupiah, D-40) */}
         <section
           aria-label="Ringkasan aktivitas Penerima"
-          className="grid grid-cols-1 md:grid-cols-2 gap-6"
+          className="grid grid-cols-1 tablet:grid-cols-2 gap-4 tablet:gap-6"
         >
           {/* Kartu 1: Status Pesanan Aktif (Diajukan + Dikonfirmasi) */}
           <Card className="flex flex-col justify-between gap-3">
@@ -219,9 +221,9 @@ export function DashboardPenerimaPage() {
         {/* Grafik Riwayat Limbah Diterima + Filter Rentang Bulan */}
         <section aria-label="Grafik riwayat limbah diterima">
           <Card className="flex flex-col gap-5">
-            <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="flex flex-col desktop:flex-row desktop:items-start desktop:justify-between gap-4">
               <div>
-                <h2 className="text-[22px] leading-[30px] md:text-[28px] md:leading-[36px] font-bold text-teks-900">
+                <h2 className="text-[22px] leading-[30px] tablet:text-[28px] tablet:leading-[36px] font-bold text-teks-900">
                   Limbah Organik Diterima
                 </h2>
                 <p className="mt-1 text-[16px] leading-[24px] text-teks-600">
@@ -230,9 +232,9 @@ export function DashboardPenerimaPage() {
               </div>
 
               {/* Filter Rentang Tanggal (dari / sampai) */}
-              <div className="flex flex-col items-start md:items-end gap-1.5">
-                <div className="flex flex-wrap items-end gap-3">
-                  <label className="flex flex-col gap-1 text-[14px] font-medium text-teks-600">
+              <div className="w-full desktop:w-auto flex flex-col items-stretch desktop:items-end gap-1.5">
+                <div className="grid grid-cols-1 tablet:flex tablet:flex-wrap tablet:items-end gap-3 w-full desktop:w-auto">
+                  <label className="flex flex-col gap-1 text-[14px] font-medium text-teks-600 w-full tablet:w-auto">
                     <span>Dari Bulan</span>
                     <input
                       type="month"
@@ -242,11 +244,11 @@ export function DashboardPenerimaPage() {
                       onChange={(e) =>
                         tanganiUbahRentang(e.target.value, nilaiInputSampai)
                       }
-                      className="min-h-[44px] px-3 rounded-kecil bg-krem-100 border border-krem-200 text-[16px] text-teks-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-hijau-500"
+                      className="w-full tablet:w-auto min-h-[44px] px-3 rounded-kecil bg-krem-100 border border-krem-200 text-[16px] text-teks-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-hijau-500"
                     />
                   </label>
 
-                  <label className="flex flex-col gap-1 text-[14px] font-medium text-teks-600">
+                  <label className="flex flex-col gap-1 text-[14px] font-medium text-teks-600 w-full tablet:w-auto">
                     <span>Sampai Bulan</span>
                     <input
                       type="month"
@@ -256,14 +258,16 @@ export function DashboardPenerimaPage() {
                       onChange={(e) =>
                         tanganiUbahRentang(nilaiInputDari, e.target.value)
                       }
-                      className="min-h-[44px] px-3 rounded-kecil bg-krem-100 border border-krem-200 text-[16px] text-teks-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-hijau-500"
+                      className="w-full tablet:w-auto min-h-[44px] px-3 rounded-kecil bg-krem-100 border border-krem-200 text-[16px] text-teks-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-hijau-500"
                     />
                   </label>
 
                   {rentangDiubah ? (
-                    <Button varian="garis" onClick={resetKeEnamBulan}>
-                      6 Bulan Terakhir
-                    </Button>
+                    <div className="w-full tablet:w-auto">
+                      <Button varian="garis" lebarPenuh onClick={resetKeEnamBulan}>
+                        6 Bulan Terakhir
+                      </Button>
+                    </div>
                   ) : null}
                 </div>
 
