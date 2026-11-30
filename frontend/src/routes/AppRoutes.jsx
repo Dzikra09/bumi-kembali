@@ -4,7 +4,7 @@ import { RequireAuth, RequireRole } from '../core/auth';
 import { DaftarPage, MasukPage } from '../features/auth';
 import { DaftarAkunPage, DetailAkunPage, ProfilPage } from '../features/akun';
 import { BarangSayaPage, UnggahBarangPage } from '../features/barang';
-import { BerandaPage } from '../features/beranda';
+import { BerandaPage, KebijakanPrivasiPage } from '../features/beranda';
 import {
   DashboardAdminPage,
   DashboardPemasokPage,
@@ -19,7 +19,6 @@ import {
   DetailVerifikasiAkunPage,
   DetailVerifikasiBarangPage,
 } from '../features/verifikasi';
-import { PlaceholderPage } from './PlaceholderPage';
 
 /**
  * Definisi empat kelompok rute utama (Architecture.md Bagian 7):
@@ -35,16 +34,7 @@ export function AppRoutes() {
       <Route path="/" element={<BerandaPage />} />
       <Route path="/masuk" element={<MasukPage />} />
       <Route path="/daftar" element={<DaftarPage />} />
-      <Route
-        path="/kebijakan-privasi"
-        element={
-          <PlaceholderPage
-            judul="Kebijakan Privasi BumiKembali"
-            kelompok="Publik"
-            keterangan="Segera Hadir — Ringkasan pengelolaan data pribadi pengguna BumiKembali (UU Nomor 27 Tahun 2022)."
-          />
-        }
-      />
+      <Route path="/kebijakan-privasi" element={<KebijakanPrivasiPage />} />
 
       {/* 2. Rute Pemasok */}
       <Route element={<RequireAuth />}>

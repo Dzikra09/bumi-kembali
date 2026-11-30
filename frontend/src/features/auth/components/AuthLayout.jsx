@@ -45,8 +45,15 @@ export function AuthLayout({ judul, subjudul, children }) {
         </Card>
       </main>
 
-      <footer className="max-w-[480px] w-full mx-auto mt-6 text-center text-[14px] leading-[20px] text-teks-600">
-        BumiKembali — Penyaluran sisa pangan terukur
+      <footer className="max-w-[480px] w-full mx-auto mt-6 text-center text-[14px] leading-[20px] text-teks-600 flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+        <span>BumiKembali — Penyaluran sisa pangan terukur</span>
+        <span aria-hidden="true">•</span>
+        <Link
+          to="/kebijakan-privasi"
+          className="font-semibold text-hijau-700 underline hover:text-hijau-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-hijau-500 rounded-kecil"
+        >
+          Kebijakan Privasi
+        </Link>
       </footer>
     </div>
   );
