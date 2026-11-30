@@ -21,3 +21,8 @@ export async function ambilDashboardPenerima({ dari = '', sampai = '' } = {}) {
   const res = await api.get('/dashboard/penerima', { params });
   return res.data.data;
 }
+
+export async function ambilDashboardAdmin() {
+  const res = await api.get('/dashboard/admin');
+  return res.data.data;
+}

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowRight,
@@ -37,16 +37,25 @@ const IKON_TAB = {
  * serta D-37 (TANPA checkbox pilih banyak dan TANPA persetujuan massal — satu item per aksi).
  */
 export function AntreanVerifikasiPage({ jenisDefault = 'V1' }) {
-  const [jenisAktif, setJenisAktif] = useState(jenisDefault);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const jenisDariQuery = searchParams.get('jenis');
+  const jenisAwal = TAB_ANTREAN_VERIFIKASI.some((t) => t.jenis === jenisDariQuery)
+    ? jenisDariQuery
+    : jenisDefault;
+
+  const [jenisAktif, setJenisAktif] = useState(jenisAwal);
   const [halaman, setHalaman] = useState(1);
   const [kataKunci, setKataKunci] = useState('');
 
   useEffect(() => {
-    const sah = TAB_ANTREAN_VERIFIKASI.some((t) => t.jenis === jenisDefault);
-    setJenisAktif(sah ? jenisDefault : 'V1');
+    const querySah = TAB_ANTREAN_VERIFIKASI.some((t) => t.jenis === jenisDariQuery)
+      ? jenisDariQuery
+      : null;
+    const target = querySah || (TAB_ANTREAN_VERIFIKASI.some((t) => t.jenis === jenisDefault) ? jenisDefault : 'V1');
+    setJenisAktif(target);
     setHalaman(1);
     setKataKunci('');
-  }, [jenisDefault]);
+  }, [jenisDefault, jenisDariQuery]);
 
   const {
     data,
@@ -97,6 +106,9 @@ export function AntreanVerifikasiPage({ jenisDefault = 'V1' }) {
     setJenisAktif(jenisBaru);
     setHalaman(1);
     setKataKunci('');
+    if (searchParams.has('jenis')) {
+      setSearchParams({ jenis: jenisBaru }, { replace: true });
+    }
   }
 
   return (
