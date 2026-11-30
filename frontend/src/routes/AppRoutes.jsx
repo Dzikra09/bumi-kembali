@@ -10,6 +10,7 @@ import { PesananMasukPage, PesananSayaPage } from '../features/pesanan';
 import {
   AntreanVerifikasiPage,
   DetailVerifikasiAkunPage,
+  DetailVerifikasiBarangPage,
 } from '../features/verifikasi';
 import { PlaceholderPage } from './PlaceholderPage';
 
@@ -83,20 +84,21 @@ export function AppRoutes() {
               />
             }
           />
-          <Route path="/admin/verifikasi/akun" element={<AntreanVerifikasiPage />} />
+          <Route
+            path="/admin/verifikasi/akun"
+            element={<AntreanVerifikasiPage jenisDefault="V1" />}
+          />
           <Route
             path="/admin/verifikasi/akun/:peran/:id"
             element={<DetailVerifikasiAkunPage />}
           />
           <Route
             path="/admin/verifikasi/barang"
-            element={
-              <PlaceholderPage
-                judul="Verifikasi Barang (V2)"
-                kelompok="Admin"
-                keterangan="Segera Hadir — Antrean verifikasi barang baru."
-              />
-            }
+            element={<AntreanVerifikasiPage jenisDefault="V2" />}
+          />
+          <Route
+            path="/admin/verifikasi/barang/:id"
+            element={<DetailVerifikasiBarangPage />}
           />
           <Route
             path="/admin/audit"

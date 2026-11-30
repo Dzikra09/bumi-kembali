@@ -1,18 +1,69 @@
 import { describe, it, expect } from 'vitest';
+import { getKategoriStatus } from '../../../core/utils/status';
 import {
+  TAB_ANTREAN_VERIFIKASI,
   adalahBerkasPdf,
+  ekstrakFotoBarang,
   formatKoordinatMentah,
   peranUrlDariItemAntrean,
+  ruteDetailDariItemAntrean,
+  statusAntreanDariItem,
 } from '../constants';
 
 describe('verifikasi constants & helpers', () => {
-  it('memetakan item antrean V1 dan V3 ke param peran URL yang benar', () => {
+  it('menyediakan tab V1, V2, dan V3 dengan jenisEnumStatus sesuai Design_System.md Bagian 7', () => {
+    const peta = Object.fromEntries(TAB_ANTREAN_VERIFIKASI.map((t) => [t.jenis, t.jenisEnumStatus]));
+    expect(peta).toEqual({
+      V1: 'status_v1_t',
+      V2: 'status_barang_t',
+      V3: 'status_v3_t',
+    });
+    expect(getKategoriStatus('Menunggu Verifikasi', 'status_barang_t').kategori).toBe('Menunggu');
+    expect(getKategoriStatus('Tersedia', 'status_barang_t').kategori).toBe('Positif');
+    expect(getKategoriStatus('Ditolak', 'status_barang_t').kategori).toBe('Negatif');
+  });
+
+  it('memetakan item antrean V1, V2, dan V3 ke rute detail yang tepat', () => {
     expect(peranUrlDariItemAntrean({ jenis_antrian: 'V1', jenis_objek: 'Akun Penerima' })).toBe(
       'penerima'
     );
     expect(peranUrlDariItemAntrean({ jenis_antrian: 'V3', jenis_objek: 'Akun Pemasok' })).toBe(
       'pemasok'
     );
+    expect(
+      ruteDetailDariItemAntrean({
+        jenis_antrian: 'V2',
+        jenis_objek: 'Barang',
+        id_objek: 'BKM-2026-00007',
+      })
+    ).toBe('/admin/verifikasi/barang/BKM-2026-00007');
+    expect(
+      ruteDetailDariItemAntrean({
+        jenis_antrian: 'V1',
+        jenis_objek: 'Akun Penerima',
+        id_objek: '12',
+      })
+    ).toBe('/admin/verifikasi/akun/penerima/12');
+    expect(statusAntreanDariItem({ id_objek: 'BKM-2026-00007' })).toBe('Menunggu Verifikasi');
+  });
+
+  it('menormalkan galeri foto barang dari beberapa format respons API', () => {
+    expect(
+      ekstrakFotoBarang({
+        foto: [
+          { id_foto: 2, urutan: 2, url: 'https://img/2.jpg' },
+          { id_foto: 1, urutan: 1, url: 'https://img/1.jpg' },
+        ],
+      })
+    ).toEqual([
+      { key: 1, urutan: 1, url: 'https://img/1.jpg' },
+      { key: 2, urutan: 2, url: 'https://img/2.jpg' },
+    ]);
+
+    expect(ekstrakFotoBarang({ foto_utama: 'https://img/utama.jpg' })).toEqual([
+      { key: 'foto-utama', urutan: 1, url: 'https://img/utama.jpg' },
+    ]);
+    expect(ekstrakFotoBarang(null)).toEqual([]);
   });
 
   it('mendeteksi berkas PDF dari URL bertanda tangan secara akurat', () => {

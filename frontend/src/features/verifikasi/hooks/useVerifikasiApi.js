@@ -2,8 +2,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ambilAntreanVerifikasi,
   ambilDetailVerifikasiAkun,
+  ambilDetailVerifikasiBarang,
   ambilRiwayatVerifikasi,
   kirimKeputusanAkun,
+  kirimKeputusanBarang,
 } from '../api/verifikasiApi';
 import { ambilInfoGalatApi } from '../../auth';
 import { PESAN_GALAT_VERIFIKASI } from '../constants';
@@ -17,6 +19,7 @@ export const KUNCI_KUERI_VERIFIKASI = {
     { jenis, halaman, perHalaman },
   ],
   detailAkun: ({ peran, id }) => ['admin', 'verifikasi', 'akun', { peran, id }],
+  detailBarang: ({ id }) => ['admin', 'verifikasi', 'barang', { id }],
   riwayat: ({ jenisObjek, idObjek }) => ['admin', 'riwayat', { jenisObjek, idObjek }],
 };
 
@@ -55,11 +58,29 @@ export function useDetailVerifikasiAkun({ peran, id, enabled = true }) {
   });
 }
 
+export function useDetailVerifikasiBarang({ id, enabled = true }) {
+  return useQuery({
+    queryKey: KUNCI_KUERI_VERIFIKASI.detailBarang({ id }),
+    queryFn: () => ambilDetailVerifikasiBarang({ id }),
+    enabled: Boolean(id) && Boolean(enabled),
+    retry: (hitungGagal, err) => err?.response?.status !== 404 && hitungGagal < 2,
+  });
+}
+
 export function useRiwayatVerifikasiAkun({ jenisObjek, idObjek, enabled = true }) {
   return useQuery({
     queryKey: KUNCI_KUERI_VERIFIKASI.riwayat({ jenisObjek, idObjek }),
     queryFn: () => ambilRiwayatVerifikasi({ jenisObjek, idObjek }),
     enabled: Boolean(jenisObjek) && Boolean(idObjek) && Boolean(enabled),
+    retry: false,
+  });
+}
+
+export function useRiwayatVerifikasiBarang({ idObjek, enabled = true }) {
+  return useQuery({
+    queryKey: KUNCI_KUERI_VERIFIKASI.riwayat({ jenisObjek: 'Barang', idObjek }),
+    queryFn: () => ambilRiwayatVerifikasi({ jenisObjek: 'Barang', idObjek }),
+    enabled: Boolean(idObjek) && Boolean(enabled),
     retry: false,
   });
 }
@@ -81,6 +102,26 @@ export function useKeputusanVerifikasiAkun() {
       }
       queryClient.invalidateQueries({ queryKey: ['admin', 'riwayat'] });
       queryClient.invalidateQueries({ queryKey: ['dashboard', 'admin'] });
+    },
+  });
+}
+
+export function useKeputusanVerifikasiBarang() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: kirimKeputusanBarang,
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: KUNCI_KUERI_VERIFIKASI.semua });
+      if (variables?.id) {
+        queryClient.invalidateQueries({
+          queryKey: KUNCI_KUERI_VERIFIKASI.detailBarang({ id: variables.id }),
+        });
+      }
+      queryClient.invalidateQueries({ queryKey: ['admin', 'riwayat'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard', 'admin'] });
+      queryClient.invalidateQueries({ queryKey: ['katalog'] });
+      queryClient.invalidateQueries({ queryKey: ['barang'] });
     },
   });
 }
