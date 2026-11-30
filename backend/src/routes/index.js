@@ -14,6 +14,7 @@ const notifikasiRoutes = require('./notifikasi');
 const dashboardRoutes = require('./dashboard');
 const katalogRoutes = require('./katalog');
 const verifikasiRoutes = require('./verifikasi');
+const auditRoutes = require('./verifikasi/auditRoutes');
 const internalRoutes = require('./internalRoutes');
 
 const router = express.Router();
@@ -26,6 +27,7 @@ router.use('/notifikasi', notifikasiRoutes);
 router.use('/dashboard', dashboardRoutes);
 router.use('/katalog', katalogRoutes);
 router.use('/admin/verifikasi', verifikasiRoutes);
+router.use('/admin/audit', auditRoutes);
 router.use('/internal', internalRoutes);
 
 module.exports = router;
