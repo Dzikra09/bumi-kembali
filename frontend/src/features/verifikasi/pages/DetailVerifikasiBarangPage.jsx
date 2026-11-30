@@ -256,19 +256,19 @@ export function DetailVerifikasiBarangPage() {
         </div>
 
         {isLoading ? (
-          <Card className="animate-pulse grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-5 flex flex-col gap-4">
+          <Card className="animate-pulse grid grid-cols-1 desktop:grid-cols-12 gap-6">
+            <div className="desktop:col-span-5 flex flex-col gap-4">
               <div className="h-72 rounded-sedang bg-krem-100" />
               <div className="h-24 rounded-sedang bg-krem-100" />
             </div>
-            <div className="lg:col-span-7 flex flex-col gap-4">
+            <div className="desktop:col-span-7 flex flex-col gap-4">
               <div className="h-10 w-2/3 rounded-kecil bg-krem-100" />
               <div className="h-44 rounded-sedang bg-krem-100" />
               <div className="h-36 rounded-sedang bg-krem-100" />
             </div>
           </Card>
         ) : isError || !barang ? (
-          <Card className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <Card className="flex flex-col tablet:flex-row items-stretch tablet:items-center justify-between gap-4">
             <div className="flex items-start gap-3">
               <AlertCircle className="w-5 h-5 text-merah-700 shrink-0 mt-0.5" aria-hidden="true" />
               <div className="flex flex-col gap-1">
@@ -283,32 +283,34 @@ export function DetailVerifikasiBarangPage() {
                 ) : null}
               </div>
             </div>
-            <div className="flex items-center gap-2">
-              <Button varian="garis" onClick={() => refetch()}>
-                Coba Lagi
-              </Button>
-              <Link to="/admin/verifikasi/barang">
-                <Button varian="sekunder">Ke Antrean</Button>
+            <div className="flex flex-col tablet:flex-row items-stretch tablet:items-center gap-2 w-full tablet:w-auto">
+              <div className="w-full tablet:w-auto">
+                <Button varian="garis" lebarPenuh onClick={() => refetch()}>
+                  Coba Lagi
+                </Button>
+              </div>
+              <Link to="/admin/verifikasi/barang" className="w-full tablet:w-auto">
+                <Button varian="sekunder" lebarPenuh>Ke Antrean</Button>
               </Link>
             </div>
           </Card>
         ) : (
           <>
             {/* Header Detail Barang */}
-            <Card className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div className="flex flex-col gap-2">
+            <Card className="flex flex-col tablet:flex-row tablet:items-center justify-between gap-4">
+              <div className="flex flex-col gap-2 min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-[14px] leading-[20px] font-semibold text-hijau-700 tabular-nums">
                     V2 • Barang Pangan • #{barang.id_barang || id}
                   </span>
-                  <Badge status={statusBarang} jenisEnum="status_barang_t" />
+                  <Badge status={statusBarang} jenisEnum="status_barang_t" className="shrink-0 whitespace-nowrap" />
                   {barang.asal_sisa ? (
                     <span className="rounded-sedang bg-krem-100 border border-krem-200 px-2.5 py-1 text-[13px] leading-[18px] font-medium text-teks-600">
                       {barang.asal_sisa}
                     </span>
                   ) : null}
                 </div>
-                <h1 className="text-[28px] leading-[36px] font-bold text-teks-900">
+                <h1 className="text-[24px] leading-[32px] tablet:text-[28px] tablet:leading-[36px] font-bold text-teks-900 break-words">
                   {barang.nama_barang}
                 </h1>
                 {barang.tanggal_unggah ? (
@@ -320,45 +322,56 @@ export function DetailVerifikasiBarangPage() {
 
               {/* Tombol Setujui & Tolak (V2), Tangguhkan (Tersedia semua kategori), & Pulihkan (Ditangguhkan D-11) */}
               {bisaPutuskan ? (
-                <div className="flex flex-wrap items-center gap-3">
-                  <Button
-                    varian="destruktif"
-                    onClick={() => bukaModalKeputusan('Ditolak')}
-                  >
-                    <XCircle className="w-5 h-5" aria-hidden="true" />
-                    <span>Tolak</span>
-                  </Button>
+                <div className="flex flex-col tablet:flex-row items-stretch tablet:items-center gap-3 w-full tablet:w-auto shrink-0">
+                  <div className="w-full tablet:w-auto">
+                    <Button
+                      varian="destruktif"
+                      lebarPenuh
+                      onClick={() => bukaModalKeputusan('Ditolak')}
+                    >
+                      <XCircle className="w-5 h-5 shrink-0" aria-hidden="true" />
+                      <span>Tolak</span>
+                    </Button>
+                  </div>
 
-                  <Button
-                    varian="sekunder"
-                    onClick={() => bukaModalKeputusan('Disetujui')}
-                  >
-                    <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
-                    <span>Setujui</span>
-                  </Button>
+                  <div className="w-full tablet:w-auto">
+                    <Button
+                      varian="sekunder"
+                      lebarPenuh
+                      onClick={() => bukaModalKeputusan('Disetujui')}
+                    >
+                      <CheckCircle2 className="w-5 h-5 shrink-0" aria-hidden="true" />
+                      <span>Setujui</span>
+                    </Button>
+                  </div>
                 </div>
               ) : adalahTersedia ? (
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-col tablet:flex-row items-stretch tablet:items-center gap-3 w-full tablet:w-auto shrink-0">
                   {barang.kategori === 'Sisa Masakan' ? (
-                    <Button varian="sekunder" onClick={() => bukaModalAudit('Sesuai')}>
-                      <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
-                      <span>Sesuai</span>
-                    </Button>
+                    <div className="w-full tablet:w-auto">
+                      <Button varian="sekunder" lebarPenuh onClick={() => bukaModalAudit('Sesuai')}>
+                        <CheckCircle2 className="w-5 h-5 shrink-0" aria-hidden="true" />
+                        <span>Sesuai</span>
+                      </Button>
+                    </div>
                   ) : null}
-                  <Button varian="destruktif" onClick={() => bukaModalAudit('Tangguhkan')}>
-                    <Ban className="w-5 h-5" aria-hidden="true" />
-                    <span>Tangguhkan</span>
-                  </Button>
+                  <div className="w-full tablet:w-auto">
+                    <Button varian="destruktif" lebarPenuh onClick={() => bukaModalAudit('Tangguhkan')}>
+                      <Ban className="w-5 h-5 shrink-0" aria-hidden="true" />
+                      <span>Tangguhkan</span>
+                    </Button>
+                  </div>
                 </div>
               ) : adalahDitangguhkan ? (
-                <div className="flex flex-col items-start md:items-end max-w-sm">
+                <div className="flex flex-col items-stretch tablet:items-end w-full tablet:w-auto tablet:max-w-sm shrink-0">
                   <Button
                     varian="sekunder"
+                    lebarPenuh
                     disabled={!infoPulih.bisaDipulihkan}
                     penjelasanNonaktif={infoPulih.alasanTidakBisaPulih}
                     onClick={() => bukaModalAudit('Pulihkan')}
                   >
-                    <RotateCcw className="w-5 h-5" aria-hidden="true" />
+                    <RotateCcw className="w-5 h-5 shrink-0" aria-hidden="true" />
                     <span>Pulihkan</span>
                   </Button>
                 </div>
@@ -413,11 +426,11 @@ export function DetailVerifikasiBarangPage() {
             ) : null}
 
             {/* Konten Utama 2 Kolom (selaras Admin-Tinjauan Fisik Barang.png & DetailVerifikasiAkunPage) */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div className="grid grid-cols-1 desktop:grid-cols-12 gap-6 items-start">
               {/* Kolom Kiri: Galeri Foto Barang & Deklarasi Bahan Aman */}
-              <div className="lg:col-span-5 flex flex-col gap-6">
+              <div className="desktop:col-span-5 flex flex-col gap-6">
                 <Card className="flex flex-col gap-4">
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <Camera className="w-5 h-5 text-hijau-700" aria-hidden="true" />
                       <h2 className="text-[22px] leading-[30px] font-semibold text-teks-900">
@@ -437,7 +450,7 @@ export function DetailVerifikasiBarangPage() {
                         <img
                           src={fotoAktif.url}
                           alt={`${barang.nama_barang} - Foto ${indeksFotoAktif + 1}`}
-                          className="w-full h-72 sm:h-80 object-contain bg-white"
+                          className="w-full h-64 tablet:h-80 object-contain bg-white"
                         />
                         <button
                           type="button"
@@ -451,7 +464,7 @@ export function DetailVerifikasiBarangPage() {
 
                       {daftarFoto.length > 1 ? (
                         <div
-                          className="grid grid-cols-3 gap-3"
+                          className="grid grid-cols-3 gap-2.5 tablet:gap-3"
                           role="group"
                           aria-label="Pilih foto barang"
                         >
@@ -495,7 +508,7 @@ export function DetailVerifikasiBarangPage() {
 
                 {/* Pemeriksaan Deklarasi Bahan Aman (deklarasi_aman) */}
                 <Card className="flex flex-col gap-3">
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <ShieldCheck className="w-5 h-5 text-hijau-700" aria-hidden="true" />
                       <h2 className="text-[22px] leading-[30px] font-semibold text-teks-900">
@@ -549,7 +562,7 @@ export function DetailVerifikasiBarangPage() {
               </div>
 
               {/* Kolom Kanan: Identitas Pemasok, Spesifikasi Barang, Deskripsi & Kondisi, Riwayat */}
-              <div className="lg:col-span-7 flex flex-col gap-6">
+              <div className="desktop:col-span-7 flex flex-col gap-6">
                 <Card className="flex flex-col gap-4">
                   <div className="flex items-center gap-2">
                     <Package className="w-5 h-5 text-hijau-700" aria-hidden="true" />
@@ -558,8 +571,8 @@ export function DetailVerifikasiBarangPage() {
                     </h2>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <Card varian="sekunder" className="p-4 md:p-4 flex flex-col gap-1">
+                  <div className="grid grid-cols-1 tablet:grid-cols-2 gap-4">
+                    <Card varian="sekunder" className="p-4 tablet:p-4 flex flex-col gap-1">
                       <span className="inline-flex items-center gap-1.5 text-[12px] leading-[16px] font-semibold uppercase text-teks-600">
                         <Store className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Pemasok Pemilik</span>
@@ -577,7 +590,7 @@ export function DetailVerifikasiBarangPage() {
                       ) : null}
                     </Card>
 
-                    <Card varian="sekunder" className="p-4 md:p-4 flex flex-col gap-1">
+                    <Card varian="sekunder" className="p-4 tablet:p-4 flex flex-col gap-1">
                       <span className="inline-flex items-center gap-1.5 text-[12px] leading-[16px] font-semibold uppercase text-teks-600">
                         <Scale className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Jumlah Unggahan</span>
@@ -597,7 +610,7 @@ export function DetailVerifikasiBarangPage() {
                       ) : null}
                     </Card>
 
-                    <Card varian="sekunder" className="p-4 md:p-4 flex flex-col gap-1">
+                    <Card varian="sekunder" className="p-4 tablet:p-4 flex flex-col gap-1">
                       <span className="text-[12px] leading-[16px] font-semibold uppercase text-teks-600">
                         Kategori
                       </span>
@@ -606,7 +619,7 @@ export function DetailVerifikasiBarangPage() {
                       </span>
                     </Card>
 
-                    <Card varian="sekunder" className="p-4 md:p-4 flex flex-col gap-1">
+                    <Card varian="sekunder" className="p-4 tablet:p-4 flex flex-col gap-1">
                       <span className="text-[12px] leading-[16px] font-semibold uppercase text-teks-600">
                         Peruntukan
                       </span>
@@ -630,7 +643,7 @@ export function DetailVerifikasiBarangPage() {
                       </div>
                     </div>
 
-                    <div className="pt-3 border-t border-krem-200 grid grid-cols-1 sm:grid-cols-2 gap-3 text-[14px] leading-[20px]">
+                    <div className="pt-3 border-t border-krem-200 grid grid-cols-1 tablet:grid-cols-2 gap-3 text-[14px] leading-[20px]">
                       <div>
                         <span className="text-teks-600 block">Batas Waktu Barang:</span>
                         <span className="font-semibold text-teks-900 tabular-nums">

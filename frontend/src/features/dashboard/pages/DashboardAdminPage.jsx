@@ -70,9 +70,9 @@ export function DashboardAdminPage() {
     <LayoutAdmin>
       <div className="flex flex-col gap-6">
         {/* Header Dashboard */}
-        <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex flex-col tablet:flex-row tablet:items-start tablet:justify-between gap-4">
           <div className="flex flex-col gap-1">
-            <h1 className="text-[28px] leading-[36px] md:text-[36px] md:leading-[44px] font-bold text-teks-900">
+            <h1 className="text-[28px] leading-[36px] tablet:text-[36px] tablet:leading-[44px] font-bold text-teks-900 break-words">
               Halo, {pengguna?.nama || 'Admin'}!
             </h1>
             <p className="text-[16px] leading-[24px] text-teks-600 max-w-2xl">
@@ -80,36 +80,40 @@ export function DashboardAdminPage() {
             </p>
           </div>
 
-          <Button varian="garis" onClick={() => refetch()} disabled={isFetching}>
-            <RefreshCw
-              className={`w-4 h-4 ${isFetching ? 'animate-spin' : ''}`}
-              aria-hidden="true"
-            />
-            <span>Segarkan Data</span>
-          </Button>
+          <div className="w-full tablet:w-auto shrink-0">
+            <Button varian="garis" lebarPenuh onClick={() => refetch()} disabled={isFetching}>
+              <RefreshCw
+                className={`w-4 h-4 shrink-0 ${isFetching ? 'animate-spin' : ''}`}
+                aria-hidden="true"
+              />
+              <span>Segarkan Data</span>
+            </Button>
+          </div>
         </div>
 
         {/* Kartu Hitungan Antrean (HANYA hitungan antrean, tanpa grafik/metrik performa D-36) */}
         {isLoading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 tablet:grid-cols-2 desktop-lebar:grid-cols-4 gap-4 tablet:gap-5">
             {[1, 2, 3, 4].map((idx) => (
               <Card key={idx} className="animate-pulse h-56 bg-krem-100" />
             ))}
           </div>
         ) : isError ? (
-          <Card className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <Card className="flex flex-col tablet:flex-row items-stretch tablet:items-center justify-between gap-4">
             <div className="flex items-start gap-3">
               <AlertCircle className="w-5 h-5 text-merah-700 shrink-0 mt-0.5" aria-hidden="true" />
               <p className="text-[16px] leading-[24px] font-semibold text-merah-700">
                 {infoGalat?.pesan || 'Gagal memuat hitungan antrean dashboard Admin.'}
               </p>
             </div>
-            <Button varian="sekunder" onClick={() => refetch()}>
-              Coba Lagi
-            </Button>
+            <div className="w-full tablet:w-auto shrink-0">
+              <Button varian="sekunder" lebarPenuh onClick={() => refetch()}>
+                Coba Lagi
+              </Button>
+            </div>
           </Card>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 tablet:grid-cols-2 desktop-lebar:grid-cols-4 gap-4 tablet:gap-5">
             {DAFTAR_KARTU_ANTREAN.map((kartu) => {
               const jumlah = Number(data?.[kartu.kunci] ?? 0);
               const adaAntrean = jumlah > 0;
@@ -122,7 +126,10 @@ export function DashboardAdminPage() {
                       <span className="inline-flex items-center justify-center w-10 h-10 rounded-sedang bg-krem-100 border border-krem-200 text-hijau-700 shrink-0">
                         <Ikon className="w-5 h-5" aria-hidden="true" />
                       </span>
-                      <Badge status={adaAntrean ? 'Menunggu Verifikasi' : 'Habis'}>
+                      <Badge
+                        status={adaAntrean ? 'Menunggu Verifikasi' : 'Habis'}
+                        className="shrink-0 whitespace-nowrap"
+                      >
                         {adaAntrean ? 'Menunggu' : 'Kosong'}
                       </Badge>
                     </div>

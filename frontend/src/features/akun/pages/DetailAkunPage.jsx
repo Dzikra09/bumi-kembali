@@ -235,26 +235,27 @@ export function DetailAkunPage() {
         ) : (
           <>
             {/* Header Detail Akun + Tombol Aksi */}
-            <Card className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-              <div className="flex flex-col gap-2">
+            <Card className="flex flex-col desktop:flex-row desktop:items-center justify-between gap-4">
+              <div className="flex flex-col gap-2 min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[14px] leading-[20px] font-semibold text-hijau-700 tabular-nums">
+                  <span className="text-[14px] leading-[20px] font-semibold text-hijau-700 tabular-nums break-words">
                     {formatLabelKartuAkunD53(akun)} • ID #{idAkunDariItem(akun) || id}
                   </span>
                   {infoStatus ? (
-                    <Badge status={infoStatus.statusBadge} jenisEnum={infoStatus.jenisEnum}>
+                    <Badge status={infoStatus.statusBadge} jenisEnum={infoStatus.jenisEnum} className="shrink-0 whitespace-nowrap">
                       {infoStatus.label}
                     </Badge>
                   ) : null}
                   <Badge
                     status={akun.aktif ? 'Diaktifkan' : 'Dinonaktifkan'}
                     jenisEnum="hasil_verifikasi_t"
+                    className="shrink-0 whitespace-nowrap"
                   >
                     {akun.aktif ? 'Aktif' : 'Dinonaktifkan'}
                   </Badge>
                 </div>
 
-                <h1 className="text-[28px] leading-[36px] font-bold text-teks-900">
+                <h1 className="text-[24px] leading-[32px] tablet:text-[28px] tablet:leading-[36px] font-bold text-teks-900 break-words">
                   {akun.nama}
                 </h1>
 
@@ -273,29 +274,37 @@ export function DetailAkunPage() {
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3">
-                <Button varian="garis" onClick={bukaModalSandi}>
-                  <KeyRound className="w-4 h-4" aria-hidden="true" />
-                  <span>Atur Ulang Sandi</span>
-                </Button>
+              <div className="flex flex-col tablet:flex-row items-stretch tablet:items-center gap-3 w-full desktop:w-auto shrink-0">
+                <div className="w-full tablet:w-auto">
+                  <Button varian="garis" lebarPenuh onClick={bukaModalSandi}>
+                    <KeyRound className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span>Atur Ulang Sandi</span>
+                  </Button>
+                </div>
 
                 {!adalahAdmin ? (
                   akun.aktif ? (
-                    <Button
-                      varian="destruktif"
-                      onClick={() => bukaModalStatusAktif('nonaktifkan')}
-                    >
-                      <Ban className="w-4 h-4" aria-hidden="true" />
-                      <span>Nonaktifkan</span>
-                    </Button>
+                    <div className="w-full tablet:w-auto">
+                      <Button
+                        varian="destruktif"
+                        lebarPenuh
+                        onClick={() => bukaModalStatusAktif('nonaktifkan')}
+                      >
+                        <Ban className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        <span>Nonaktifkan</span>
+                      </Button>
+                    </div>
                   ) : (
-                    <Button
-                      varian="sekunder"
-                      onClick={() => bukaModalStatusAktif('aktifkan')}
-                    >
-                      <UserCheck className="w-4 h-4" aria-hidden="true" />
-                      <span>Aktifkan</span>
-                    </Button>
+                    <div className="w-full tablet:w-auto">
+                      <Button
+                        varian="sekunder"
+                        lebarPenuh
+                        onClick={() => bukaModalStatusAktif('aktifkan')}
+                      >
+                        <UserCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        <span>Aktifkan</span>
+                      </Button>
+                    </div>
                   )
                 ) : null}
               </div>
@@ -320,11 +329,11 @@ export function DetailAkunPage() {
               </Card>
             ) : null}
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div className="grid grid-cols-1 desktop:grid-cols-12 gap-6 items-start">
               {/* Kolom Kiri: Data Lengkap Akun (D-56) & Riwayat */}
               <div
                 className={`${
-                  adalahAdmin ? 'lg:col-span-12' : 'lg:col-span-7'
+                  adalahAdmin ? 'desktop:col-span-12' : 'desktop:col-span-7'
                 } flex flex-col gap-6`}
               >
                 <Card className="flex flex-col gap-4">
@@ -335,8 +344,8 @@ export function DetailAkunPage() {
                     </h2>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <Card varian="sekunder" className="p-4 md:p-4 flex flex-col gap-1">
+                  <div className="grid grid-cols-1 tablet:grid-cols-2 gap-4">
+                    <Card varian="sekunder" className="p-4 tablet:p-4 flex flex-col gap-1">
                       <span className="inline-flex items-center gap-1.5 text-[12px] leading-[16px] font-semibold uppercase text-teks-600">
                         <Mail className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Email Akun</span>
@@ -410,7 +419,7 @@ export function DetailAkunPage() {
                         </div>
                       </div>
 
-                      <div className="pt-3 border-t border-krem-200 grid grid-cols-1 sm:grid-cols-2 gap-3 text-[14px] leading-[20px]">
+                      <div className="pt-3 border-t border-krem-200 grid grid-cols-1 tablet:grid-cols-2 gap-3 text-[14px] leading-[20px]">
                         <div>
                           <span className="text-teks-600 block">Koordinat Mentah (Lat, Lon):</span>
                           <span className="font-semibold text-teks-900 tabular-nums">
@@ -503,9 +512,9 @@ export function DetailAkunPage() {
 
               {/* Kolom Kanan: Berkas Bukti Verifikasi (Pemasok & Penerima) */}
               {!adalahAdmin ? (
-                <div className="lg:col-span-5 flex flex-col gap-4">
+                <div className="desktop:col-span-5 flex flex-col gap-4">
                   <Card className="flex flex-col gap-4">
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <h2 className="text-[22px] leading-[30px] font-semibold text-teks-900">
                         {adalahPemasok ? 'Bukti Legitimasi Lembaga' : 'Bukti Kegiatan Penerima'}
                       </h2>

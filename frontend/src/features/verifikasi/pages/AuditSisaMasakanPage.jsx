@@ -243,13 +243,13 @@ export function AuditSisaMasakanPage() {
     <LayoutAdmin>
       <div className="flex flex-col gap-6">
         {/* Header Halaman (selaras referensi-ui/Admin - Audit Sisa Masakan.png) */}
-        <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex flex-col tablet:flex-row tablet:items-start tablet:justify-between gap-4">
           <div className="flex flex-col gap-1">
             <div className="inline-flex items-center gap-1.5 text-[12px] leading-[16px] font-semibold uppercase tracking-wide text-hijau-700">
               <ShieldAlert className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Konsol Kurasi • Audit Pasca-Tayang Sisa Masakan</span>
             </div>
-            <h1 className="text-[28px] leading-[36px] md:text-[36px] md:leading-[44px] font-bold text-teks-900">
+            <h1 className="text-[28px] leading-[36px] tablet:text-[36px] tablet:leading-[44px] font-bold text-teks-900 break-words">
               Audit Sisa Masakan
             </h1>
             <p className="text-[16px] leading-[24px] text-teks-600 max-w-3xl">
@@ -258,13 +258,15 @@ export function AuditSisaMasakanPage() {
             </p>
           </div>
 
-          <Button varian="garis" onClick={() => refetch()} disabled={isFetching}>
-            <RefreshCw
-              className={`w-4 h-4 ${isFetching ? 'animate-spin' : ''}`}
-              aria-hidden="true"
-            />
-            <span>Perbarui Daftar</span>
-          </Button>
+          <div className="w-full tablet:w-auto shrink-0">
+            <Button varian="garis" lebarPenuh onClick={() => refetch()} disabled={isFetching}>
+              <RefreshCw
+                className={`w-4 h-4 shrink-0 ${isFetching ? 'animate-spin' : ''}`}
+                aria-hidden="true"
+              />
+              <span>Perbarui Daftar</span>
+            </Button>
+          </div>
         </div>
 
         {/* Banner Protokol Audit (sesuai BR-01 & FR-32, tanpa aturan non-rilis-1.0 D-35) */}
@@ -287,11 +289,11 @@ export function AuditSisaMasakanPage() {
         </Card>
 
         {/* Bar Filter sudah_diaudit + Pencarian */}
-        <Card className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <Card className="flex flex-col desktop:flex-row desktop:items-center justify-between gap-4">
           <div
             role="tablist"
             aria-label="Filter status audit sisa masakan"
-            className="inline-flex flex-wrap items-center gap-2"
+            className="flex flex-wrap items-center gap-2"
           >
             {OPSI_FILTER_AUDIT_SISA_MASAKAN.map((opsi) => {
               const aktif = filterSudahDiaudit === opsi.nilai;
@@ -378,7 +380,7 @@ export function AuditSisaMasakanPage() {
         ) : (
           <div className="flex flex-col gap-4">
             {/* Tabel Desktop (selaras referensi-ui) */}
-            <Card className="hidden lg:block overflow-x-auto p-0 md:p-0">
+            <Card className="hidden desktop:block overflow-x-auto p-0 tablet:p-0">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-krem-200 bg-krem-100 text-[12px] leading-[16px] font-semibold uppercase tracking-wide text-teks-600">
@@ -509,8 +511,8 @@ export function AuditSisaMasakanPage() {
               </table>
             </Card>
 
-            {/* Daftar Kartu Mobile & Tablet (<lg, NFR-04) */}
-            <div className="lg:hidden flex flex-col gap-3">
+            {/* Daftar Kartu Mobile & Tablet (<desktop, Design_System.md Bag. 5: bukan tabel bergulir ke samping) */}
+            <div className="desktop:hidden flex flex-col gap-3">
               {itemsTampil.map((item) => {
                 const statusTampil = item.status || item.status_barang || 'Tersedia';
                 return (
@@ -531,19 +533,24 @@ export function AuditSisaMasakanPage() {
                         <span className="text-[12px] leading-[16px] font-semibold text-hijau-700 tabular-nums">
                           #{item.id_barang}
                         </span>
-                        <h3 className="text-[18px] leading-[26px] font-semibold text-teks-900">
+                        <h3 className="text-[18px] leading-[26px] font-semibold text-teks-900 break-words">
                           {item.nama_barang}
                         </h3>
-                        <p className="text-[14px] leading-[20px] text-teks-600">
+                        <p className="text-[14px] leading-[20px] text-teks-600 break-words">
                           {item.nama_pemasok} ({item.tipe_pemasok || 'Institusi'})
                         </p>
                       </div>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
-                      <Badge status={statusTampil} jenisEnum="status_barang_t" />
+                      <Badge
+                        status={statusTampil}
+                        jenisEnum="status_barang_t"
+                        className="shrink-0 whitespace-nowrap"
+                      />
                       <Badge
                         status={item.sudah_diaudit ? 'Sesuai' : 'Menunggu Verifikasi'}
+                        className="shrink-0 whitespace-nowrap"
                       >
                         {item.sudah_diaudit ? 'Sudah Diaudit' : 'Belum Diaudit'}
                       </Badge>
@@ -557,33 +564,31 @@ export function AuditSisaMasakanPage() {
                         </strong>{' '}
                         / {formatKg(item.jumlah_awal)}
                       </p>
-                      <p className="inline-flex items-center gap-1.5">
-                        <Clock className="w-4 h-4 text-hijau-700 shrink-0" aria-hidden="true" />
-                        <span>{formatRentangJam(item.jam_ambil_mulai, item.jam_ambil_selesai)}</span>
+                      <p className="flex items-start gap-1.5">
+                        <Clock className="w-4 h-4 text-hijau-700 shrink-0 mt-0.5" aria-hidden="true" />
+                        <span className="break-words">
+                          {formatRentangJam(item.jam_ambil_mulai, item.jam_ambil_selesai)}
+                        </span>
                       </p>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2 pt-1">
-                      <div className="flex-1 min-w-[120px]">
-                        <Button
-                          varian="sekunder"
-                          lebarPenuh
-                          onClick={() => bukaModalAksi(item, 'Sesuai')}
-                        >
-                          <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
-                          <span>Sesuai</span>
-                        </Button>
-                      </div>
-                      <div className="flex-1 min-w-[120px]">
-                        <Button
-                          varian="destruktif"
-                          lebarPenuh
-                          onClick={() => bukaModalAksi(item, 'Tangguhkan')}
-                        >
-                          <Ban className="w-4 h-4" aria-hidden="true" />
-                          <span>Tangguhkan</span>
-                        </Button>
-                      </div>
+                    <div className="grid grid-cols-1 tablet:grid-cols-2 gap-2.5 pt-1">
+                      <Button
+                        varian="sekunder"
+                        lebarPenuh
+                        onClick={() => bukaModalAksi(item, 'Sesuai')}
+                      >
+                        <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        <span>Sesuai</span>
+                      </Button>
+                      <Button
+                        varian="destruktif"
+                        lebarPenuh
+                        onClick={() => bukaModalAksi(item, 'Tangguhkan')}
+                      >
+                        <Ban className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        <span>Tangguhkan</span>
+                      </Button>
                     </div>
 
                     <Link
@@ -591,7 +596,7 @@ export function AuditSisaMasakanPage() {
                       className="inline-flex items-center justify-center gap-1 min-h-[44px] text-[14px] font-semibold text-hijau-700 underline"
                     >
                       <span>Lihat Detail Barang</span>
-                      <ExternalLink className="w-4 h-4" aria-hidden="true" />
+                      <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
                     </Link>
                   </Card>
                 );
@@ -627,10 +632,10 @@ export function AuditSisaMasakanPage() {
 
           <form
             onSubmit={tanganiCariDitangguhkan}
-            className="flex flex-col sm:flex-row items-stretch sm:items-start gap-3"
+            className="flex flex-col tablet:flex-row items-stretch tablet:items-start gap-3"
             noValidate
           >
-            <div className="flex-1 max-w-md flex flex-col gap-1">
+            <div className="flex-1 tablet:max-w-md flex flex-col gap-1">
               <input
                 type="text"
                 value={idCariDitangguhkan}
@@ -648,9 +653,11 @@ export function AuditSisaMasakanPage() {
                 </p>
               ) : null}
             </div>
-            <Button type="submit" varian="garis" memuat={sedangCariId}>
-              Periksa Kode Barang
-            </Button>
+            <div className="w-full tablet:w-auto shrink-0">
+              <Button type="submit" varian="garis" lebarPenuh memuat={sedangCariId}>
+                Periksa Kode Barang
+              </Button>
+            </div>
           </form>
 
           {daftarDitangguhkan.length === 0 ? (

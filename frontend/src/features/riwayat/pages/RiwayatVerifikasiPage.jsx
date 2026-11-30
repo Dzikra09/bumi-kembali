@@ -73,13 +73,13 @@ export function RiwayatVerifikasiPage() {
     <LayoutAdmin>
       <div className="flex flex-col gap-6">
         {/* Header Halaman (tanpa tombol unduh/ekspor/cetak sesuai D-29 dan tanpa metrik D-36) */}
-        <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex flex-col tablet:flex-row tablet:items-start tablet:justify-between gap-4">
           <div className="flex flex-col gap-1">
             <div className="inline-flex items-center gap-1.5 text-[12px] leading-[16px] font-semibold uppercase tracking-wide text-hijau-700">
               <History className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Riwayat Keputusan Verifikasi &amp; Audit</span>
             </div>
-            <h1 className="text-[28px] leading-[36px] md:text-[36px] md:leading-[44px] font-bold text-teks-900">
+            <h1 className="text-[28px] leading-[36px] tablet:text-[36px] tablet:leading-[44px] font-bold text-teks-900 break-words">
               Riwayat Keputusan Verifikasi
             </h1>
             <p className="text-[16px] leading-[24px] text-teks-600 max-w-3xl">
@@ -88,22 +88,24 @@ export function RiwayatVerifikasiPage() {
             </p>
           </div>
 
-          <Button varian="garis" onClick={() => refetch()} disabled={isFetching}>
-            <RefreshCw
-              className={`w-4 h-4 ${isFetching ? 'animate-spin' : ''}`}
-              aria-hidden="true"
-            />
-            <span>Perbarui Riwayat</span>
-          </Button>
+          <div className="w-full tablet:w-auto shrink-0">
+            <Button varian="garis" lebarPenuh onClick={() => refetch()} disabled={isFetching}>
+              <RefreshCw
+                className={`w-4 h-4 shrink-0 ${isFetching ? 'animate-spin' : ''}`}
+                aria-hidden="true"
+              />
+              <span>Perbarui Riwayat</span>
+            </Button>
+          </div>
         </div>
 
         {/* Bar Filter jenis_objek & Pencarian id_objek */}
         <Card className="flex flex-col gap-4">
-          <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+          <div className="flex flex-col desktop-lebar:flex-row desktop-lebar:items-center justify-between gap-4">
             <div
               role="tablist"
               aria-label="Filter jenis objek verifikasi"
-              className="inline-flex flex-wrap items-center gap-2 p-1.5 rounded-besar bg-krem-100 border border-krem-200 w-fit"
+              className="flex flex-wrap items-center gap-2 p-1.5 rounded-besar bg-krem-100 border border-krem-200 w-full tablet:w-fit"
             >
               {OPSI_JENIS_OBJEK_RIWAYAT.map((opsi) => {
                 const terpilih = jenisObjek === opsi.nilai;
@@ -130,7 +132,7 @@ export function RiwayatVerifikasiPage() {
 
             <form
               onSubmit={tanganiCariId}
-              className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1 xl:max-w-lg"
+              className="flex flex-col tablet:flex-row items-stretch tablet:items-center gap-2.5 flex-1 desktop-lebar:max-w-lg"
             >
               <div className="relative flex-1">
                 <Search
@@ -154,14 +156,18 @@ export function RiwayatVerifikasiPage() {
                 />
               </div>
 
-              <Button type="submit" varian="sekunder">
-                Cari ID
-              </Button>
+              <div className="w-full tablet:w-auto shrink-0">
+                <Button type="submit" varian="sekunder" lebarPenuh>
+                  Cari ID
+                </Button>
+              </div>
 
               {adaFilterAktif ? (
-                <Button varian="garis" onClick={resetFilter}>
-                  Reset
-                </Button>
+                <div className="w-full tablet:w-auto shrink-0">
+                  <Button varian="garis" lebarPenuh onClick={resetFilter}>
+                    Reset
+                  </Button>
+                </div>
               ) : null}
             </form>
           </div>
@@ -230,7 +236,7 @@ export function RiwayatVerifikasiPage() {
         ) : (
           <div className="flex flex-col gap-4">
             {/* Tabel Desktop (selaras referensi-ui tanpa snapshot/SHA/geotag D-33) */}
-            <Card className="hidden lg:block overflow-x-auto p-0 md:p-0">
+            <Card className="hidden desktop:block overflow-x-auto p-0 tablet:p-0">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-krem-200 bg-krem-100 text-[12px] leading-[16px] font-semibold uppercase tracking-wide text-teks-600">
@@ -324,38 +330,42 @@ export function RiwayatVerifikasiPage() {
               </table>
             </Card>
 
-            {/* Daftar Kartu Mobile & Tablet (<lg, NFR-04) */}
-            <div className="lg:hidden flex flex-col gap-3">
+            {/* Daftar Kartu Mobile & Tablet (<desktop, Design_System.md Bag. 5: bukan tabel bergulir ke samping) */}
+            <div className="desktop:hidden flex flex-col gap-3">
               {items.map((item) => {
                 const tautanDetail = ruteDetailObjekRiwayat(item);
                 return (
                   <Card key={item.id_verifikasi} className="flex flex-col gap-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <Badge status={item.hasil} jenisEnum="hasil_verifikasi_t" />
+                      <Badge
+                        status={item.hasil}
+                        jenisEnum="hasil_verifikasi_t"
+                        className="shrink-0 whitespace-nowrap"
+                      />
                       <span className="text-[13px] leading-[18px] text-teks-600 tabular-nums">
                         {item.tanggal ? `${formatTanggalWaktuWIB(item.tanggal)} WIB` : '-'}
                       </span>
                     </div>
 
-                    <div className="flex flex-col gap-1">
-                      <span className="text-[12px] leading-[16px] font-semibold text-hijau-700 tabular-nums">
+                    <div className="flex flex-col gap-1 min-w-0">
+                      <span className="text-[12px] leading-[16px] font-semibold text-hijau-700 tabular-nums break-words">
                         #{item.id_verifikasi} • {item.jenis_objek} • ID #{item.id_objek}
                       </span>
                       {tautanDetail ? (
                         <Link
                           to={tautanDetail}
-                          className="inline-flex items-center gap-1 text-[18px] leading-[26px] font-semibold text-hijau-700 underline w-fit"
+                          className="inline-flex items-start gap-1 text-[18px] leading-[26px] font-semibold text-hijau-700 underline w-fit break-words"
                         >
-                          <span>{item.nama_objek || `#${item.id_objek}`}</span>
-                          <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
+                          <span className="break-words">{item.nama_objek || `#${item.id_objek}`}</span>
+                          <ExternalLink className="w-4 h-4 shrink-0 mt-1" aria-hidden="true" />
                         </Link>
                       ) : (
-                        <h2 className="text-[18px] leading-[26px] font-semibold text-teks-900">
+                        <h2 className="text-[18px] leading-[26px] font-semibold text-teks-900 break-words">
                           {item.nama_objek || `#${item.id_objek}`}
                         </h2>
                       )}
                       {item.nama_pemasok_barang ? (
-                        <p className="text-[13px] leading-[18px] text-teks-600">
+                        <p className="text-[13px] leading-[18px] text-teks-600 break-words">
                           Pemasok: {item.nama_pemasok_barang}
                         </p>
                       ) : null}
@@ -365,7 +375,7 @@ export function RiwayatVerifikasiPage() {
                       <span className="block text-[12px] leading-[16px] font-semibold text-teks-600">
                         Admin: {item.nama_admin || `Admin #${item.id_admin}`}
                       </span>
-                      <p className="mt-1 whitespace-pre-line">
+                      <p className="mt-1 whitespace-pre-line break-words">
                         {item.catatan || 'Tanpa catatan tambahan.'}
                       </p>
                     </div>

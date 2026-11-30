@@ -129,14 +129,14 @@ export function LayoutAdmin({ children }) {
   return (
     <div className="min-h-screen bg-krem-50 text-teks-900 flex">
       {/* Sidebar Desktop */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 bg-krem-100 border-r border-krem-200 sticky top-0 h-screen overflow-y-auto">
+      <aside className="hidden desktop:flex desktop:flex-col desktop:w-64 desktop:shrink-0 bg-krem-100 border-r border-krem-200 sticky top-0 h-screen overflow-y-auto">
         {renderIsiSidebar(undefined)}
       </aside>
 
-      {/* Drawer Sidebar Mobile */}
+      {/* Drawer Sidebar Mobile & Tablet (<desktop) */}
       {sidebarTerbuka ? (
         <div
-          className="fixed inset-0 z-40 lg:hidden flex bg-teks-900/40"
+          className="fixed inset-0 z-40 desktop:hidden flex bg-teks-900/40"
           onClick={() => setSidebarTerbuka(false)}
         >
           <aside
@@ -162,32 +162,32 @@ export function LayoutAdmin({ children }) {
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Topbar Admin */}
         <header className="bg-krem-50 border-b border-krem-200 sticky top-0 z-30">
-          <div className="max-w-[1440px] mx-auto px-4 md:px-6 py-3 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
+          <div className="max-w-[1440px] mx-auto px-3 ponsel:px-4 tablet:px-6 py-3 flex items-center justify-between gap-2 tablet:gap-3">
+            <div className="flex items-center gap-2 min-w-0">
               <button
                 type="button"
                 onClick={() => setSidebarTerbuka(true)}
                 aria-label="Buka menu navigasi Admin"
-                className="lg:hidden inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-sedang bg-krem-100 text-teks-900 hover:bg-krem-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-hijau-500"
+                className="desktop:hidden inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-sedang bg-krem-100 text-teks-900 hover:bg-krem-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-hijau-500 shrink-0"
               >
                 <Menu className="w-5 h-5" aria-hidden="true" />
               </button>
-              <span className="lg:hidden font-bold text-[18px] text-hijau-700">
+              <span className="desktop:hidden font-bold text-[15px] tablet:text-[18px] text-hijau-700 truncate">
                 BumiKembali Admin
               </span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5 ml-auto">
-              <div className="hidden sm:inline-flex items-center gap-2 rounded-sedang bg-white border border-krem-200 px-3 py-2 text-[14px] leading-[20px] text-teks-600 tabular-nums">
+            <div className="flex items-center gap-2 tablet:gap-2.5 ml-auto shrink-0">
+              <div className="hidden tablet:inline-flex items-center gap-2 rounded-sedang bg-white border border-krem-200 px-3 py-2 text-[14px] leading-[20px] text-teks-600 tabular-nums">
                 <Clock className="w-4 h-4 text-hijau-700 shrink-0" aria-hidden="true" />
                 <span>{waktuWibSekarang} WIB</span>
               </div>
 
               <Link
                 to="/"
-                className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-sedang bg-white border border-krem-200 text-[14px] font-semibold text-teks-900 hover:bg-krem-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-hijau-500"
+                className="inline-flex items-center gap-1.5 min-h-[44px] px-3 tablet:px-3.5 rounded-sedang bg-white border border-krem-200 text-[13px] tablet:text-[14px] font-semibold text-teks-900 hover:bg-krem-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-hijau-500 whitespace-nowrap"
               >
-                <ExternalLink className="w-4 h-4 text-hijau-700" aria-hidden="true" />
+                <ExternalLink className="w-4 h-4 text-hijau-700 shrink-0" aria-hidden="true" />
                 <span>Portal Publik</span>
               </Link>
             </div>
@@ -195,12 +195,12 @@ export function LayoutAdmin({ children }) {
         </header>
 
         {/* Isi Halaman */}
-        <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 md:px-6 py-6 md:py-8">
+        <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 tablet:px-6 py-6 tablet:py-8">
           {children}
         </main>
 
         {/* Footer Ringkas Admin */}
-        <footer className="border-t border-krem-200 bg-krem-50 px-4 md:px-6 py-4">
+        <footer className="border-t border-krem-200 bg-krem-50 px-4 tablet:px-6 py-4">
           <div className="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2 text-[14px] leading-[20px] text-teks-600">
             <span>BumiKembali Admin Console • Tata Kelola Sirkular Organik</span>
             <Link to="/kebijakan-privasi" className="hover:text-hijau-700 underline">

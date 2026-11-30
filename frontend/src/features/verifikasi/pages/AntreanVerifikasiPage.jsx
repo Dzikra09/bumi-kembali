@@ -115,7 +115,7 @@ export function AntreanVerifikasiPage({ jenisDefault = 'V1' }) {
     <LayoutAdmin>
       <div className="flex flex-col gap-6">
         {/* Header Halaman (selaras referensi-ui & Design_System.md) */}
-        <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex flex-col tablet:flex-row tablet:items-start tablet:justify-between gap-4">
           <div className="flex flex-col gap-1">
             <div className="inline-flex items-center gap-1.5 text-[12px] leading-[16px] font-semibold uppercase tracking-wide text-hijau-700">
               <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -123,7 +123,7 @@ export function AntreanVerifikasiPage({ jenisDefault = 'V1' }) {
                 {adalahTabBarang ? 'Protokol Kurasi Barang' : 'Protokol Kurasi Akun'}
               </span>
             </div>
-            <h1 className="text-[28px] leading-[36px] md:text-[36px] md:leading-[44px] font-bold text-teks-900">
+            <h1 className="text-[28px] leading-[36px] tablet:text-[36px] tablet:leading-[44px] font-bold text-teks-900 break-words">
               {adalahTabBarang
                 ? 'Verifikasi Unggahan Barang (V2)'
                 : 'Verifikasi Legalitas & Kelayakan Akun'}
@@ -135,17 +135,20 @@ export function AntreanVerifikasiPage({ jenisDefault = 'V1' }) {
             </p>
           </div>
 
-          <Button
-            varian="garis"
-            onClick={() => refetch()}
-            disabled={isFetching}
-          >
-            <RefreshCw
-              className={`w-4 h-4 ${isFetching ? 'animate-spin' : ''}`}
-              aria-hidden="true"
-            />
-            <span>Perbarui Antrean</span>
-          </Button>
+          <div className="w-full tablet:w-auto shrink-0">
+            <Button
+              varian="garis"
+              lebarPenuh
+              onClick={() => refetch()}
+              disabled={isFetching}
+            >
+              <RefreshCw
+                className={`w-4 h-4 shrink-0 ${isFetching ? 'animate-spin' : ''}`}
+                aria-hidden="true"
+              />
+              <span>Perbarui Antrean</span>
+            </Button>
+          </div>
         </div>
 
         {/* Catatan Alur Khusus Barang V2 (sesuai System_Design.md Bagian 4.4 & referensi-ui) */}
@@ -164,7 +167,7 @@ export function AntreanVerifikasiPage({ jenisDefault = 'V1' }) {
         <div
           role="tablist"
           aria-label="Jenis antrean verifikasi"
-          className="inline-flex flex-wrap items-center gap-2 p-1.5 rounded-besar bg-krem-100 border border-krem-200 w-fit"
+          className="flex flex-wrap items-center gap-2 p-1.5 rounded-besar bg-krem-100 border border-krem-200 w-full tablet:w-fit"
         >
           {TAB_ANTREAN_VERIFIKASI.map((tab) => {
             const aktif = jenisAktif === tab.jenis;
@@ -177,7 +180,7 @@ export function AntreanVerifikasiPage({ jenisDefault = 'V1' }) {
                 aria-selected={aktif}
                 onClick={() => pilihTab(tab.jenis)}
                 className={[
-                  'inline-flex items-center gap-2 min-h-[44px] px-4 rounded-sedang text-[16px] leading-[24px] font-semibold transition-colors',
+                  'inline-flex items-center gap-2 min-h-[44px] px-4 rounded-sedang text-[15px] tablet:text-[16px] leading-[24px] font-semibold transition-colors',
                   'focus-visible:outline focus-visible:outline-2 focus-visible:outline-hijau-500',
                   aktif
                     ? 'bg-white text-hijau-700 shadow-elevasi-1 border border-krem-200'
@@ -197,8 +200,8 @@ export function AntreanVerifikasiPage({ jenisDefault = 'V1' }) {
         </div>
 
         {/* Bar Pencarian & Info Urutan */}
-        <Card className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="relative flex-1 max-w-xl">
+        <Card className="flex flex-col desktop:flex-row desktop:items-center justify-between gap-4">
+          <div className="relative flex-1 desktop:max-w-xl">
             <Search
               className="w-5 h-5 text-teks-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
               aria-hidden="true"
@@ -282,7 +285,7 @@ export function AntreanVerifikasiPage({ jenisDefault = 'V1' }) {
         ) : (
           <div className="flex flex-col gap-4">
             {/* Tabel Desktop (tanpa checkbox pilih banyak — D-37) */}
-            <Card className="hidden md:block overflow-x-auto p-0 md:p-0">
+            <Card className="hidden desktop:block overflow-x-auto p-0 tablet:p-0">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-krem-200 bg-krem-100 text-[12px] leading-[16px] font-semibold uppercase tracking-wide text-teks-600">
@@ -367,8 +370,8 @@ export function AntreanVerifikasiPage({ jenisDefault = 'V1' }) {
               </table>
             </Card>
 
-            {/* Daftar Kartu Mobile (<md, NFR-04) */}
-            <div className="md:hidden flex flex-col gap-3">
+            {/* Daftar Kartu Mobile & Tablet (<desktop, Design_System.md Bag. 5: bukan tabel bergulir ke samping) */}
+            <div className="desktop:hidden flex flex-col gap-3">
               {itemsTerurut.map((item) => {
                 const detailUrl = ruteDetailDariItemAntrean(item);
                 const statusItem = statusAntreanDariItem(item);
@@ -399,7 +402,7 @@ export function AntreanVerifikasiPage({ jenisDefault = 'V1' }) {
                           <span className="text-[12px] leading-[16px] font-semibold text-hijau-700 tabular-nums">
                             #{item.id_objek} • {item.jenis_antrian}
                           </span>
-                          <h2 className="text-[18px] leading-[26px] font-semibold text-teks-900">
+                          <h2 className="text-[18px] leading-[26px] font-semibold text-teks-900 break-words">
                             {item.nama_objek}
                           </h2>
                         </div>
@@ -407,26 +410,27 @@ export function AntreanVerifikasiPage({ jenisDefault = 'V1' }) {
                       <Badge
                         status={statusItem}
                         jenisEnum={configTabAktif.jenisEnumStatus}
+                        className="shrink-0 whitespace-nowrap"
                       />
                     </div>
 
                     <p className="text-[14px] leading-[20px] text-teks-600 tabular-nums">
-                      Diajukan:{' '}
+                      Menunggu sejak:{' '}
                       {item.tanggal_pengajuan
                         ? `${formatTanggalWaktuWIB(item.tanggal_pengajuan)} WIB`
                         : '-'}
                     </p>
 
                     {item.catatan_terakhir ? (
-                      <p className="rounded-kecil bg-krem-100 px-3 py-2 text-[14px] leading-[20px] text-teks-600">
+                      <p className="rounded-kecil bg-krem-100 px-3 py-2 text-[14px] leading-[20px] text-teks-600 break-words">
                         Catatan sebelumnya: {item.catatan_terakhir}
                       </p>
                     ) : null}
 
-                    <Link to={detailUrl}>
+                    <Link to={detailUrl} className="block w-full">
                       <Button varian="sekunder" lebarPenuh>
                         <span>{adalahBarang ? 'Tinjau & Verifikasi Barang' : 'Periksa & Verifikasi'}</span>
-                        <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                        <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
                       </Button>
                     </Link>
                   </Card>
