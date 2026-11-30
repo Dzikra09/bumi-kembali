@@ -77,11 +77,11 @@ export function DashboardPemasokPage() {
     <div className="min-h-screen bg-krem-50 text-teks-900">
       <NavigasiPeran />
 
-      <main className="max-w-[1280px] mx-auto px-4 md:px-6 py-6 md:py-8 flex flex-col gap-6 md:gap-8">
+      <main className="max-w-[1280px] mx-auto px-4 tablet:px-6 py-6 tablet:py-8 flex flex-col gap-6 tablet:gap-8">
         {/* Header Sambutan + CTA Utama */}
-        <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex flex-col tablet:flex-row tablet:items-start tablet:justify-between gap-4">
           <div>
-            <h1 className="text-[28px] leading-[36px] md:text-[36px] md:leading-[44px] font-bold text-hijau-700">
+            <h1 className="text-[28px] leading-[36px] tablet:text-[36px] tablet:leading-[44px] font-bold text-hijau-700 break-words">
               Halo, {namaPemasok}!
             </h1>
             <p className="mt-1.5 inline-flex items-center gap-2 text-[16px] leading-[24px] text-teks-600">
@@ -90,9 +90,9 @@ export function DashboardPemasokPage() {
             </p>
           </div>
 
-          <Link to="/pemasok/unggah" className="inline-flex">
-            <Button varian="primer">
-              <Plus className="w-5 h-5" aria-hidden="true" />
+          <Link to="/pemasok/unggah" className="w-full tablet:w-auto shrink-0">
+            <Button varian="primer" lebarPenuh>
+              <Plus className="w-5 h-5 shrink-0" aria-hidden="true" />
               <span>Unggah Barang Baru</span>
             </Button>
           </Link>
@@ -113,7 +113,7 @@ export function DashboardPemasokPage() {
         ) : null}
 
         {/* Tiga Kartu Ringkasan Atas */}
-        <section aria-label="Ringkasan operasional Pemasok" className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <section aria-label="Ringkasan operasional Pemasok" className="grid grid-cols-1 tablet:grid-cols-2 desktop:grid-cols-3 gap-4 tablet:gap-6">
           {/* Kartu 1: Komoditas Tersedia */}
           <Card className="flex flex-col justify-between gap-3">
             <div>
@@ -205,9 +205,9 @@ export function DashboardPemasokPage() {
         {/* Grafik Riwayat Limbah Terolah + Filter Rentang Bulan */}
         <section aria-label="Grafik riwayat limbah terolah">
           <Card className="flex flex-col gap-5">
-            <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="flex flex-col desktop:flex-row desktop:items-start desktop:justify-between gap-4">
               <div>
-                <h2 className="text-[22px] leading-[30px] md:text-[28px] md:leading-[36px] font-bold text-teks-900">
+                <h2 className="text-[22px] leading-[30px] tablet:text-[28px] tablet:leading-[36px] font-bold text-teks-900">
                   Riwayat Limbah Terolah
                 </h2>
                 <p className="mt-1 text-[16px] leading-[24px] text-teks-600">
@@ -216,9 +216,9 @@ export function DashboardPemasokPage() {
               </div>
 
               {/* Filter Rentang Tanggal (dari / sampai) */}
-              <div className="flex flex-col items-start md:items-end gap-1.5">
-                <div className="flex flex-wrap items-end gap-3">
-                  <label className="flex flex-col gap-1 text-[14px] font-medium text-teks-600">
+              <div className="w-full desktop:w-auto flex flex-col items-stretch desktop:items-end gap-1.5">
+                <div className="grid grid-cols-1 tablet:flex tablet:flex-wrap tablet:items-end gap-3 w-full desktop:w-auto">
+                  <label className="flex flex-col gap-1 text-[14px] font-medium text-teks-600 w-full tablet:w-auto">
                     <span>Dari Bulan</span>
                     <input
                       type="month"
@@ -226,11 +226,11 @@ export function DashboardPemasokPage() {
                       value={nilaiInputDari}
                       max={nilaiInputSampai || undefined}
                       onChange={(e) => tanganiUbahRentang(e.target.value, nilaiInputSampai)}
-                      className="min-h-[44px] px-3 rounded-kecil bg-krem-100 border border-krem-200 text-[16px] text-teks-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-hijau-500"
+                      className="w-full tablet:w-auto min-h-[44px] px-3 rounded-kecil bg-krem-100 border border-krem-200 text-[16px] text-teks-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-hijau-500"
                     />
                   </label>
 
-                  <label className="flex flex-col gap-1 text-[14px] font-medium text-teks-600">
+                  <label className="flex flex-col gap-1 text-[14px] font-medium text-teks-600 w-full tablet:w-auto">
                     <span>Sampai Bulan</span>
                     <input
                       type="month"
@@ -238,14 +238,16 @@ export function DashboardPemasokPage() {
                       value={nilaiInputSampai}
                       min={nilaiInputDari || undefined}
                       onChange={(e) => tanganiUbahRentang(nilaiInputDari, e.target.value)}
-                      className="min-h-[44px] px-3 rounded-kecil bg-krem-100 border border-krem-200 text-[16px] text-teks-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-hijau-500"
+                      className="w-full tablet:w-auto min-h-[44px] px-3 rounded-kecil bg-krem-100 border border-krem-200 text-[16px] text-teks-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-hijau-500"
                     />
                   </label>
 
                   {rentangDiubah ? (
-                    <Button varian="garis" onClick={resetKeEnamBulan}>
-                      6 Bulan Terakhir
-                    </Button>
+                    <div className="w-full tablet:w-auto">
+                      <Button varian="garis" lebarPenuh onClick={resetKeEnamBulan}>
+                        6 Bulan Terakhir
+                      </Button>
+                    </div>
                   ) : null}
                 </div>
 

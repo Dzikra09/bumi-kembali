@@ -47,9 +47,9 @@ export function KartuBarangPemasok({
     status === 'Tersedia' || status === 'Menunggu Verifikasi';
 
   return (
-    <Card className="flex flex-col sm:flex-row gap-4 h-full">
+    <Card className="flex flex-col tablet:flex-row gap-4 h-full">
       {/* Foto Barang */}
-      <div className="w-full sm:w-44 h-48 sm:h-auto sm:min-h-[196px] shrink-0 rounded-sedang overflow-hidden bg-krem-100 border border-krem-200 flex items-center justify-center">
+      <div className="w-full tablet:w-44 h-48 tablet:h-auto tablet:min-h-[196px] shrink-0 rounded-sedang overflow-hidden bg-krem-100 border border-krem-200 flex items-center justify-center">
         {barang.foto_url ? (
           <img
             src={barang.foto_url}
@@ -74,11 +74,15 @@ export function KartuBarangPemasok({
             <span className="text-[12px] leading-[16px] font-semibold uppercase tracking-wide text-teks-600">
               {barang.kategori}
             </span>
-            <Badge status={status} jenisEnum="status_barang_t" />
+            <Badge
+              status={status}
+              jenisEnum="status_barang_t"
+              className="shrink-0 whitespace-nowrap"
+            />
           </div>
 
           {/* Nama Barang */}
-          <h2 className="text-[18px] leading-[26px] font-semibold text-teks-900">
+          <h2 className="text-[18px] leading-[26px] font-semibold text-teks-900 break-words">
             {barang.nama_barang}
           </h2>
 
@@ -101,9 +105,9 @@ export function KartuBarangPemasok({
 
           {/* Metadata Peruntukan & Jam Ambil 24 Jam WIB */}
           <div className="flex flex-col gap-1 rounded-kecil bg-krem-100 px-3 py-2 text-[14px] leading-[20px] text-teks-600">
-            <div className="flex items-center gap-2">
-              <Clock className="w-4 h-4 text-hijau-700 shrink-0" aria-hidden="true" />
-              <span className="truncate">
+            <div className="flex items-start gap-2">
+              <Clock className="w-4 h-4 text-hijau-700 shrink-0 mt-0.5" aria-hidden="true" />
+              <span className="min-w-0 break-words">
                 Ambil:{' '}
                 <strong className="font-semibold text-teks-900 tabular-nums">
                   {formatTanggalWaktuWIB(barang.jam_ambil_mulai)}

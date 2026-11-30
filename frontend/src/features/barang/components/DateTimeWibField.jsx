@@ -65,7 +65,7 @@ export function DateTimeWibField({
         ) : null}
       </label>
 
-      <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
+      <div className="flex flex-col tablet:flex-row tablet:items-center gap-2">
         <input
           id={`${id}-tanggal`}
           type="date"
@@ -75,10 +75,10 @@ export function DateTimeWibField({
           disabled={disabled}
           aria-invalid={Boolean(galat)}
           aria-label={`${label} — tanggal`}
-          className={`${kelasKontrol} flex-1 min-w-[150px]`}
+          className={`${kelasKontrol} w-full tablet:flex-1 tablet:min-w-[150px]`}
         />
 
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-1.5 w-full tablet:w-auto tablet:shrink-0">
           <select
             id={`${id}-jam`}
             value={bagian.jam}
@@ -86,7 +86,7 @@ export function DateTimeWibField({
             disabled={disabled}
             aria-invalid={Boolean(galat)}
             aria-label={`${label} — jam (WIB 24 jam)`}
-            className={`${kelasKontrol} tabular-nums`}
+            className={`${kelasKontrol} flex-1 tablet:flex-none tabular-nums`}
           >
             <option value="">Jam</option>
             {DAFTAR_JAM_24.map((h) => (
@@ -96,7 +96,7 @@ export function DateTimeWibField({
             ))}
           </select>
 
-          <span className="text-[16px] font-semibold text-teks-600" aria-hidden="true">
+          <span className="text-[16px] font-semibold text-teks-600 shrink-0" aria-hidden="true">
             :
           </span>
 
@@ -107,7 +107,7 @@ export function DateTimeWibField({
             disabled={disabled}
             aria-invalid={Boolean(galat)}
             aria-label={`${label} — menit`}
-            className={`${kelasKontrol} tabular-nums`}
+            className={`${kelasKontrol} flex-1 tablet:flex-none tabular-nums`}
           >
             <option value="">Mnt</option>
             {DAFTAR_MENIT.map((m) => (
@@ -117,7 +117,7 @@ export function DateTimeWibField({
             ))}
           </select>
 
-          <span className="inline-flex items-center min-h-[44px] px-2.5 rounded-kecil bg-krem-200 text-[14px] font-semibold text-teks-600">
+          <span className="inline-flex items-center justify-center min-h-[44px] px-2.5 rounded-kecil bg-krem-200 text-[14px] font-semibold text-teks-600 shrink-0">
             WIB
           </span>
         </div>

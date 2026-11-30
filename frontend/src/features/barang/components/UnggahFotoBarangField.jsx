@@ -125,7 +125,7 @@ export function UnggahFotoBarangField({
         className="sr-only"
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+      <div className="grid grid-cols-1 desktop:grid-cols-12 gap-4 items-stretch">
         {/* Kotak Ketuk atau Seret Foto */}
         {daftarFoto.length < MAKS_FOTO_BARANG ? (
           <div
@@ -152,7 +152,7 @@ export function UnggahFotoBarangField({
               prosesFileBaru(e.dataTransfer.files);
             }}
             className={[
-              daftarFoto.length === 0 ? 'lg:col-span-12' : 'lg:col-span-6',
+              daftarFoto.length === 0 ? 'desktop:col-span-12' : 'desktop:col-span-6',
               'flex flex-col items-center justify-center text-center gap-2 min-h-[168px] px-5 py-6',
               'rounded-besar border border-dashed transition-colors cursor-pointer',
               sedangSeret
@@ -184,8 +184,8 @@ export function UnggahFotoBarangField({
         {daftarFoto.length > 0 ? (
           <div
             className={[
-              daftarFoto.length < MAKS_FOTO_BARANG ? 'lg:col-span-6' : 'lg:col-span-12',
-              'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-3',
+              daftarFoto.length < MAKS_FOTO_BARANG ? 'desktop:col-span-6' : 'desktop:col-span-12',
+              'grid grid-cols-1 tablet:grid-cols-2 desktop:grid-cols-1 desktop-lebar:grid-cols-2 gap-3',
             ].join(' ')}
           >
             {daftarFoto.map((item, idx) => (

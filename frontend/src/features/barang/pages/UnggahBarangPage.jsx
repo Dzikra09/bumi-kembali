@@ -302,15 +302,15 @@ export function UnggahBarangPage() {
     <div className="min-h-screen bg-krem-50 text-teks-900">
       <NavigasiPeran />
 
-      <main className="max-w-[1024px] mx-auto px-4 md:px-6 py-6 md:py-8 flex flex-col gap-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <h1 className="text-[28px] leading-[36px] md:text-[36px] md:leading-[44px] font-bold text-hijau-700">
+      <main className="max-w-[1024px] mx-auto px-4 tablet:px-6 py-6 tablet:py-8 flex flex-col gap-6">
+        <div className="flex flex-col tablet:flex-row tablet:items-center tablet:justify-between gap-3 tablet:gap-4">
+          <h1 className="text-[28px] leading-[36px] tablet:text-[36px] tablet:leading-[44px] font-bold text-hijau-700">
             Unggah Sisa Bahan Pangan
           </h1>
 
           <Link
             to="/pemasok/barang"
-            className="inline-flex items-center min-h-[44px] px-4 rounded-sedang border border-krem-200 bg-white text-[16px] font-semibold text-teks-900 hover:bg-krem-100"
+            className="inline-flex items-center justify-center w-full tablet:w-auto min-h-[44px] px-4 rounded-sedang border border-krem-200 bg-white text-[16px] font-semibold text-teks-900 hover:bg-krem-100 shrink-0"
           >
             Lihat Barang Saya
           </Link>
@@ -320,7 +320,7 @@ export function UnggahBarangPage() {
         {!sedangMemuatProfil && profil && !profilLengkap ? (
           <div
             role="status"
-            className="flex flex-wrap items-center justify-between gap-4 rounded-besar bg-oranye-100 border border-oranye-300 p-4 md:p-5 text-oranye-700"
+            className="flex flex-col tablet:flex-row tablet:items-center justify-between gap-4 rounded-besar bg-oranye-100 border border-oranye-300 p-4 tablet:p-5 text-oranye-700"
           >
             <div className="flex items-start gap-3">
               <AlertCircle className="w-6 h-6 shrink-0 mt-0.5" aria-hidden="true" />
@@ -334,8 +334,8 @@ export function UnggahBarangPage() {
                 </p>
               </div>
             </div>
-            <Link to="/profil">
-              <Button varian="sekunder">Lengkapi Profil</Button>
+            <Link to="/profil" className="w-full tablet:w-auto shrink-0">
+              <Button varian="sekunder" lebarPenuh>Lengkapi Profil</Button>
             </Link>
           </div>
         ) : null}
@@ -343,7 +343,7 @@ export function UnggahBarangPage() {
         {!sedangMemuatProfil && profil && belumV3Institusi ? (
           <div
             role="status"
-            className="flex flex-wrap items-center justify-between gap-4 rounded-besar bg-oranye-100 border border-oranye-300 p-4 md:p-5 text-oranye-700"
+            className="flex flex-col tablet:flex-row tablet:items-center justify-between gap-4 rounded-besar bg-oranye-100 border border-oranye-300 p-4 tablet:p-5 text-oranye-700"
           >
             <div className="flex items-start gap-3">
               <ShieldAlert className="w-6 h-6 shrink-0 mt-0.5" aria-hidden="true" />
@@ -357,8 +357,8 @@ export function UnggahBarangPage() {
                 </p>
               </div>
             </div>
-            <Link to="/profil">
-              <Button varian="sekunder">Lihat Status V3</Button>
+            <Link to="/profil" className="w-full tablet:w-auto shrink-0">
+              <Button varian="sekunder" lebarPenuh>Lihat Status V3</Button>
             </Link>
           </div>
         ) : null}
@@ -448,7 +448,7 @@ export function UnggahBarangPage() {
               <div
                 className={[
                   'grid grid-cols-1 gap-3',
-                  kategoriDitampilkan.length === 3 ? 'md:grid-cols-3' : 'md:grid-cols-2',
+                  kategoriDitampilkan.length === 3 ? 'tablet:grid-cols-3' : 'tablet:grid-cols-2',
                 ].join(' ')}
                 role="radiogroup"
                 aria-label="Kategori bahan pangan"
@@ -537,7 +537,7 @@ export function UnggahBarangPage() {
                 </h2>
               </div>
 
-              <div className="max-w-xs flex flex-col gap-1.5">
+              <div className="w-full tablet:max-w-xs flex flex-col gap-1.5">
                 <div className="flex items-center rounded-kecil bg-krem-100 border border-transparent focus-within:outline focus-within:outline-2 focus-within:outline-hijau-500">
                   <input
                     id="unggah-jumlah-awal"
@@ -587,7 +587,7 @@ export function UnggahBarangPage() {
                 </h2>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 tablet:grid-cols-2 gap-4">
                 <DateTimeWibField
                   id="unggah-jam-mulai"
                   label="Jam Mulai Siap Diambil"
@@ -694,25 +694,32 @@ export function UnggahBarangPage() {
                 type="button"
                 aria-expanded={tambahanTerbuka}
                 onClick={() => setTambahanTerbuka((v) => !v)}
-                className="w-full min-h-[52px] px-4 md:px-5 py-3 flex items-center justify-between gap-3 text-left hover:bg-krem-200/60 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-hijau-500"
+                className="w-full min-h-[52px] px-4 tablet:px-5 py-3 flex flex-col tablet:flex-row tablet:items-center tablet:justify-between gap-1.5 tablet:gap-3 text-left hover:bg-krem-200/60 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-hijau-500"
               >
-                <span className="flex items-center gap-2.5 text-[16px] leading-[24px] font-semibold text-teks-900">
-                  <SlidersHorizontal className="w-5 h-5 text-hijau-700" aria-hidden="true" />
-                  <span>Isian Tambahan (Opsional)</span>
+                <span className="flex items-center justify-between w-full tablet:w-auto gap-2.5 text-[16px] leading-[24px] font-semibold text-teks-900">
+                  <span className="flex items-center gap-2.5">
+                    <SlidersHorizontal className="w-5 h-5 text-hijau-700 shrink-0" aria-hidden="true" />
+                    <span>Isian Tambahan (Opsional)</span>
+                  </span>
+                  {tambahanTerbuka ? (
+                    <ChevronUp className="w-5 h-5 tablet:hidden shrink-0 text-teks-600" aria-hidden="true" />
+                  ) : (
+                    <ChevronDown className="w-5 h-5 tablet:hidden shrink-0 text-teks-600" aria-hidden="true" />
+                  )}
                 </span>
-                <span className="flex items-center gap-2 text-[14px] text-teks-600">
+                <span className="flex items-center gap-2 text-[14px] text-teks-600 pl-7 tablet:pl-0">
                   <span>Peruntukan saat ini: {peruntukan}</span>
                   {tambahanTerbuka ? (
-                    <ChevronUp className="w-5 h-5" aria-hidden="true" />
+                    <ChevronUp className="hidden tablet:block w-5 h-5 shrink-0" aria-hidden="true" />
                   ) : (
-                    <ChevronDown className="w-5 h-5" aria-hidden="true" />
+                    <ChevronDown className="hidden tablet:block w-5 h-5 shrink-0" aria-hidden="true" />
                   )}
                 </span>
               </button>
 
               {tambahanTerbuka ? (
-                <div className="px-4 md:px-5 pb-5 pt-2 bg-white border-t border-krem-200 flex flex-col gap-4">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                <div className="px-4 tablet:px-5 pb-5 pt-2 bg-white border-t border-krem-200 flex flex-col gap-4">
+                  <div className="grid grid-cols-1 tablet:grid-cols-2 gap-4 pt-2">
                     {/* Asal Sisa */}
                     <div className="flex flex-col gap-1.5">
                       <label
