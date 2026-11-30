@@ -871,7 +871,7 @@ Peristiwa 7 dan 14 untuk satu penangguhan menghasilkan satu notifikasi per pesan
 | `GET /api/admin/akun` | Admin | Query `peran`, `status`, `aktif`, `q`, halaman | 200 daftar akun (FR-63) | Tidak ada |
 | `POST /api/admin/akun/:peran/:id/nonaktifkan` | Admin | `{ alasan }` | 201 baris verifikasi Dinonaktifkan | `CATATAN_WAJIB`, `STATUS_TIDAK_VALID` |
 | `POST /api/admin/akun/:peran/:id/aktifkan` | Admin | `{ alasan }` opsional | 201 baris verifikasi Diaktifkan | `STATUS_TIDAK_VALID` |
-| `POST /api/admin/akun/:peran/:id/atur-ulang-sandi` | Admin | Tidak ada, atau `{ kata_sandi_baru }` opsional (bila tidak diisi, server membuat sandi sementara) | 200 konfirmasi reset; sandi sementara disampaikan lewat kanal yang disepakati tim, bukan lewat respons API | `DATA_TIDAK_DITEMUKAN` (D-57) |
+| `POST /api/admin/akun/:peran/:id/atur-ulang-sandi` | Admin | Tidak ada, atau `{ kata_sandi_baru }` opsional (bila tidak diisi, server membuat sandi sementara acak 10 karakter) | 200 konfirmasi reset beserta sandi sementara **satu kali saja** pada respons ini agar Admin dapat menyampaikannya manual; tidak disimpan plaintext atau dikembalikan di endpoint lain (D-64) | `DATA_TIDAK_DITEMUKAN`, `VALIDASI_GAGAL` (D-57, D-64) |
 | `GET /api/admin/riwayat` | Admin | Query `jenis_objek`, `id_objek`, halaman | 200 seluruh keputusan, terbaru dahulu | `DATA_TIDAK_DITEMUKAN` |
 
 Pada endpoint keputusan Admin, field `alasan` dipetakan ke kolom `catatan` di tabel `verifikasi`.

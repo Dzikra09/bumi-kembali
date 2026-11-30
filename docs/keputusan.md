@@ -229,5 +229,8 @@ Masa retensi tabel `notifikasi` disamakan dengan `log_aktivitas`, yaitu **90 har
 ### D-63 Penutupan pertanyaan bersifat akademis (E1, E2, E3)
 Tiga pertanyaan bersifat akademis (identitas/otoritas sumber SPPG, relevansi Permen LHK 14/2021, kecocokan nomor Q1–Q5 wawancara) ditutup sebagai "tidak perlu dibahas" dan "tidak relevan", tanpa dampak pada kode atau arsitektur. Hanya menghapus butir terkait dari daftar TBD pada PRD.md Bagian 8.
 
+### D-64 Pengembalian satu kali sandi sementara pada atur ulang sandi Admin (memperjelas D-57, 30-11-2026)
+Menyempurnakan D-57 dan `System_Design.md` Bagian 8.3 untuk endpoint `POST /api/admin/akun/:peran/:id/atur-ulang-sandi`: bila `kata_sandi_baru` tidak dikirim, server membangkitkan sandi sementara acak 10 karakter alfanumerik (`crypto.randomInt`, bukan `Math.random`), melakukan hashing `bcrypt` cost minimal 10 (maksimal 72 byte untuk masukan manual, sesuai D-24), menyimpannya ke `password_hash`, dan mengembalikan sandi sementara **hanya satu kali** pada respons endpoint tersebut agar frontend menampilkannya sekali kepada Admin untuk disampaikan manual. Sandi sementara **tidak** boleh disimpan sebagai teks biasa di `log_aktivitas` atau dikembalikan kembali melalui endpoint lain mana pun.
+
 ### Catatan pelaksanaan
 Keputusan D-44 sampai D-63 menutup seluruh pertanyaan `Pertanyaan_Tahap_0.md` dan berdampak pada: PRD.md (Bagian 6, 7, 8); Architecture.md (Bagian 2, 4, 5, 7, 9, 10); System_Design.md (Bagian 3, 4, 8, 9, 13); dan Design_System.md (Bagian 11). Keempat dokumen tersebut sedang diperbarui mengikuti keputusan ini sebagai satu kesatuan revisi menutup Tahap 0 (22-11-2026), sebelum Tahap 1 (struktur repo, migrasi basis data, skeleton backend/frontend) dimulai.
