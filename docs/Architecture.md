@@ -185,7 +185,7 @@ Seluruh dependency yang sebelumnya berstatus Usulan sudah disetujui penuh (D-45)
 | Skrip uji SQL | Menguji stored procedure, trigger, dan constraint terhadap database uji | Ditetapkan (D-45) |
 | `vitest` | Unit test untuk util seperti format tanggal dan nomor WhatsApp | Ditetapkan (D-45) |
 | `supertest` | Pengujian integrasi endpoint Express bersama `vitest` (mengimpor `app` langsung) | Ditetapkan (D-67) |
-| Alat uji beban | Membuktikan NFR-06 terhadap batas paket gratis. Pemilihan alat diserahkan ke AI Agent, diusulkan saat Tahap 7 (D-51) | Ditunda ke Tahap 7 (D-51) |
+| `autocannon` | Alat uji beban HTTP untuk memverifikasi NFR-06 (50 pengguna bersamaan, `< 3 detik`) pada server lokal | Ditetapkan (D-66, menutup D-51) |
 
 ### Mengapa Backend Express dan Bukan Klien Langsung ke Supabase
 
