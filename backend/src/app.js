@@ -19,15 +19,48 @@ const routes = require('./routes');
 const { rateLimitUmum } = require('./middleware/rateLimit');
 const errorHandler = require('./middleware/errorHandler');
 
+function uraiDaftarOrigin(frontendUrlRaw) {
+    return String(frontendUrlRaw || '')
+        .split(',')
+        .map((url) => url.trim().replace(/\/+$/, ''))
+        .filter(Boolean);
+}
+
+function originPreviewVercel(origin) {
+    try {
+        const parsed = new URL(origin);
+        return parsed.protocol === 'https:' && parsed.hostname.endsWith('.vercel.app');
+    } catch {
+        return false;
+    }
+}
+
 const app = express();
 
 // Diperlukan di belakang reverse proxy Vercel agar express-rate-limit membaca X-Forwarded-For
 app.set('trust proxy', 1);
 
-// Header keamanan & CORS
+// Header keamanan & CORS (mendukung daftar dipisah koma & subdomain .vercel.app hanya pada VERCEL_ENV=preview)
 app.use(helmet());
 app.use(cors({
-    origin: env.FRONTEND_URL,
+    origin: (requestOrigin, callback) => {
+        if (!requestOrigin) {
+            return callback(null, true);
+        }
+
+        const originBersih = String(requestOrigin).trim().replace(/\/+$/, '');
+        const daftarDiizinkan = uraiDaftarOrigin(process.env.FRONTEND_URL || env.FRONTEND_URL);
+
+        if (daftarDiizinkan.includes(originBersih)) {
+            return callback(null, true);
+        }
+
+        if (process.env.VERCEL_ENV === 'preview' && originPreviewVercel(originBersih)) {
+            return callback(null, true);
+        }
+
+        return callback(null, false);
+    },
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
     allowedHeaders: ['Content-Type', 'Authorization', 'X-Cron-Secret'],
     credentials: true,

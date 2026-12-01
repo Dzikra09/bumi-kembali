@@ -4,6 +4,9 @@
   "description": "BumiKembali REST API — Vercel Serverless Functions",
   "main": "src/server.js",
   "type": "commonjs",
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "start": "node src/server.js",
     "dev": "node src/server.js",
