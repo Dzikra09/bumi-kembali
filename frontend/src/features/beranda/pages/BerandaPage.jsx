@@ -288,9 +288,6 @@ export function BerandaPage() {
               <Card className="rounded-xbesar p-5 tablet:p-7 flex flex-col gap-5 bg-white">
                 <div className="flex items-center justify-between gap-3 pb-4 border-b border-krem-200">
                   <div className="flex items-center gap-3">
-                    <span className="inline-flex items-center justify-center w-11 h-11 rounded-sedang bg-hijau-50 text-hijau-700 shrink-0">
-                      <Package className="w-6 h-6" aria-hidden="true" />
-                    </span>
                     <div>
                       <h2 className="text-[18px] leading-[26px] font-semibold text-teks-900">
                         Alur Penyaluran Terpantau
@@ -570,7 +567,7 @@ export function BerandaPage() {
             <span className="inline-flex items-center justify-center w-7 h-7 rounded-kecil bg-hijau-700 text-white shrink-0">
               <Leaf className="w-4 h-4" aria-hidden="true" />
             </span>
-            <span>BumiKembali • Penyaluran Sisa Pangan untuk Pakan &amp; Kompos</span>
+            <span>BumiKembali</span>
           </div>
 
           <div className="flex flex-wrap items-center gap-4">

@@ -202,7 +202,6 @@ export function LayoutAdmin({ children }) {
         {/* Footer Ringkas Admin */}
         <footer className="border-t border-krem-200 bg-krem-50 px-4 tablet:px-6 py-4">
           <div className="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2 text-[14px] leading-[20px] text-teks-600">
-            <span>BumiKembali Admin Console • Tata Kelola Sirkular Organik</span>
             <Link to="/kebijakan-privasi" className="hover:text-hijau-700 underline">
               Kebijakan Privasi
             </Link>

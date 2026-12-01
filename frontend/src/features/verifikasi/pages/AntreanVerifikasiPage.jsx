@@ -14,7 +14,7 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { Badge, Button, Card, Pagination } from '../../../components';
-import { formatTanggalWaktuWIB } from '../../../core/utils';
+import { formatTanggalWIB, formatWaktu24JamWIB } from '../../../core/utils';
 import { LayoutAdmin } from '../components/LayoutAdmin';
 import {
   TAB_ANTREAN_VERIFIKASI,
@@ -30,6 +30,18 @@ const IKON_TAB = {
   V2: PackageCheck,
   V3: Building2,
 };
+
+function formatTanggalDanJamWIB(nilai) {
+  if (!nilai) return null;
+  try {
+    return {
+      tanggal: formatTanggalWIB(nilai),
+      jam: formatWaktu24JamWIB(nilai),
+    };
+  } catch {
+    return null;
+  }
+}
 
 /**
  * Halaman Antrean Verifikasi Terpadu Admin (V1 Penerima, V2 Barang Baru, V3 Pemasok Institusi).
@@ -117,12 +129,6 @@ export function AntreanVerifikasiPage({ jenisDefault = 'V1' }) {
         {/* Header Halaman (selaras referensi-ui & Design_System.md) */}
         <div className="flex flex-col tablet:flex-row tablet:items-start tablet:justify-between gap-4">
           <div className="flex flex-col gap-1">
-            <div className="inline-flex items-center gap-1.5 text-[12px] leading-[16px] font-semibold uppercase tracking-wide text-hijau-700">
-              <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>
-                {adalahTabBarang ? 'Protokol Kurasi Barang' : 'Protokol Kurasi Akun'}
-              </span>
-            </div>
             <h1 className="text-[28px] leading-[36px] tablet:text-[36px] tablet:leading-[44px] font-bold text-teks-900 break-words">
               {adalahTabBarang
                 ? 'Verifikasi Unggahan Barang (V2)'
@@ -285,90 +291,119 @@ export function AntreanVerifikasiPage({ jenisDefault = 'V1' }) {
         ) : (
           <div className="flex flex-col gap-4">
             {/* Tabel Desktop (tanpa checkbox pilih banyak — D-37) */}
-            <Card className="hidden desktop:block overflow-x-auto p-0 tablet:p-0">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="border-b border-krem-200 bg-krem-100 text-[12px] leading-[16px] font-semibold uppercase tracking-wide text-teks-600">
-                    <th className="px-5 py-3.5">ID &amp; Jenis</th>
-                    <th className="px-5 py-3.5">
-                      {adalahTabBarang ? 'Barang & Foto Awal' : 'Nama Akun / Lembaga'}
-                    </th>
-                    <th className="px-5 py-3.5">Tanggal Pengajuan</th>
-                    <th className="px-5 py-3.5">Status</th>
-                    <th className="px-5 py-3.5">Catatan Terakhir</th>
-                    <th className="px-5 py-3.5 text-right">Aksi</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-krem-200 text-[16px] leading-[24px]">
-                  {itemsTerurut.map((item) => {
-                    const detailUrl = ruteDetailDariItemAntrean(item);
-                    const statusItem = statusAntreanDariItem(item);
-                    const adalahBarang =
-                      item?.jenis_antrian === 'V2' || item?.jenis_objek === 'Barang';
+            <div className="hidden desktop:block rounded-besar border border-krem-200 bg-white overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="border-b border-teks-400/20 bg-krem-100 text-[12px] leading-[16px] font-semibold uppercase tracking-wide text-teks-600">
+                      <th className="px-4 py-3.5 whitespace-nowrap">ID &amp; Jenis</th>
+                      <th className="px-4 py-3.5 whitespace-nowrap">
+                        {adalahTabBarang ? 'Barang & Foto Awal' : 'Nama Akun / Lembaga'}
+                      </th>
+                      <th className="px-4 py-3.5 whitespace-nowrap">Tanggal Pengajuan</th>
+                      <th className="px-4 py-3.5 whitespace-nowrap">Status</th>
+                      <th className="px-4 py-3.5 whitespace-nowrap">Catatan Terakhir</th>
+                      <th className="px-4 py-3.5 text-right whitespace-nowrap">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-krem-200 text-[15px] leading-[22px]">
+                    {itemsTerurut.map((item) => {
+                      const detailUrl = ruteDetailDariItemAntrean(item);
+                      const statusItem = statusAntreanDariItem(item);
+                      const adalahBarang =
+                        item?.jenis_antrian === 'V2' || item?.jenis_objek === 'Barang';
+                      const waktu = formatTanggalDanJamWIB(item.tanggal_pengajuan);
 
-                    return (
-                      <tr
-                        key={`${item.jenis_antrian}-${item.id_objek}`}
-                        className="hover:bg-krem-50 transition-colors"
-                      >
-                        <td className="px-5 py-4 align-top whitespace-nowrap">
-                          <div className="flex flex-col">
-                            <span className="font-semibold text-teks-900 tabular-nums">
-                              #{item.id_objek}
-                            </span>
-                            <span className="text-[12px] leading-[16px] font-semibold text-hijau-700">
-                              {item.jenis_antrian} • {item.jenis_objek}
-                            </span>
-                          </div>
-                        </td>
-                        <td className="px-5 py-4 align-top font-semibold text-teks-900">
-                          {adalahBarang ? (
-                            <div className="flex items-center gap-3">
-                              {item.bukti_url ? (
-                                <img
-                                  src={item.bukti_url}
-                                  alt={item.nama_objek || 'Foto barang'}
-                                  className="w-12 h-12 rounded-kecil object-cover border border-krem-200 shrink-0 bg-krem-100"
-                                />
-                              ) : (
-                                <span className="inline-flex items-center justify-center w-12 h-12 rounded-kecil bg-krem-100 border border-krem-200 text-teks-400 shrink-0">
-                                  <Package className="w-5 h-5" aria-hidden="true" />
+                      return (
+                        <tr
+                          key={`${item.jenis_antrian}-${item.id_objek}`}
+                          className="hover:bg-krem-50/80 transition-colors"
+                        >
+                          <td className="px-4 py-3.5 align-middle whitespace-nowrap">
+                            <div className="flex flex-col gap-1">
+                              <span className="text-[14px] leading-[20px] font-semibold text-teks-900 tabular-nums">
+                                #{item.id_objek}
+                              </span>
+                              <div className="inline-flex items-center gap-1.5">
+                                <span className="inline-flex items-center rounded-kecil bg-hijau-50 px-1.5 py-0.5 text-[11px] leading-[16px] font-semibold text-hijau-700">
+                                  {item.jenis_antrian}
                                 </span>
-                              )}
-                              <span>{item.nama_objek}</span>
+                                <span className="text-[12px] leading-[16px] text-teks-600">
+                                  {item.jenis_objek}
+                                </span>
+                              </div>
                             </div>
-                          ) : (
-                            item.nama_objek
-                          )}
-                        </td>
-                        <td className="px-5 py-4 align-top text-[14px] leading-[20px] text-teks-600 tabular-nums whitespace-nowrap">
-                          {item.tanggal_pengajuan
-                            ? `${formatTanggalWaktuWIB(item.tanggal_pengajuan)} WIB`
-                            : '-'}
-                        </td>
-                        <td className="px-5 py-4 align-top whitespace-nowrap">
-                          <Badge
-                            status={statusItem}
-                            jenisEnum={configTabAktif.jenisEnumStatus}
-                          />
-                        </td>
-                        <td className="px-5 py-4 align-top text-[14px] leading-[20px] text-teks-600 max-w-xs">
-                          {item.catatan_terakhir || '-'}
-                        </td>
-                        <td className="px-5 py-4 align-top text-right whitespace-nowrap">
-                          <Link to={detailUrl}>
-                            <Button varian="sekunder">
-                              <span>{adalahBarang ? 'Tinjau Fisik' : 'Periksa'}</span>
-                              <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                            </Button>
-                          </Link>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </Card>
+                          </td>
+                          <td className="px-4 py-3.5 align-middle font-semibold text-teks-900 min-w-[200px]">
+                            {adalahBarang ? (
+                              <div className="flex items-center gap-3">
+                                {item.bukti_url ? (
+                                  <img
+                                    src={item.bukti_url}
+                                    alt={item.nama_objek || 'Foto barang'}
+                                    className="w-12 h-12 rounded-sedang object-cover border border-teks-400/20 shrink-0 bg-krem-100"
+                                  />
+                                ) : (
+                                  <span className="inline-flex items-center justify-center w-12 h-12 rounded-sedang bg-krem-100 border border-teks-400/20 text-teks-400 shrink-0">
+                                    <Package className="w-5 h-5" aria-hidden="true" />
+                                  </span>
+                                )}
+                                <span className="min-w-0 break-words leading-[21px]">
+                                  {item.nama_objek}
+                                </span>
+                              </div>
+                            ) : (
+                              <span className="break-words">{item.nama_objek}</span>
+                            )}
+                          </td>
+                          <td className="px-4 py-3.5 align-middle tabular-nums whitespace-nowrap">
+                            {waktu ? (
+                              <div className="flex flex-col">
+                                <span className="text-[14px] leading-[20px] font-medium text-teks-900">
+                                  {waktu.tanggal}
+                                </span>
+                                <span className="text-[12px] leading-[16px] text-teks-600">
+                                  ({waktu.jam} WIB)
+                                </span>
+                              </div>
+                            ) : (
+                              <span className="text-teks-400">-</span>
+                            )}
+                          </td>
+                          <td className="px-4 py-3.5 align-middle whitespace-nowrap">
+                            <Badge
+                              status={statusItem}
+                              jenisEnum={configTabAktif.jenisEnumStatus}
+                              className="whitespace-nowrap"
+                            />
+                          </td>
+                          <td className="px-4 py-3.5 align-middle text-[13px] leading-[19px] max-w-[180px]">
+                            {item.catatan_terakhir ? (
+                              <span className="text-teks-600 break-words">
+                                {item.catatan_terakhir}
+                              </span>
+                            ) : (
+                              <span className="text-teks-400">Tidak ada</span>
+                            )}
+                          </td>
+                          <td className="px-4 py-3.5 align-middle text-right whitespace-nowrap">
+                            <Link to={detailUrl} className="inline-block">
+                              <Button
+                                varian="sekunder"
+                                className="min-h-[40px] px-3.5 py-2 text-[14px] leading-[20px]"
+                              >
+                                <span>{adalahBarang ? 'Tinjau Fisik' : 'Periksa'}</span>
+                                <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                              </Button>
+                            </Link>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
 
             {/* Daftar Kartu Mobile & Tablet (<desktop, Design_System.md Bag. 5: bukan tabel bergulir ke samping) */}
             <div className="desktop:hidden flex flex-col gap-3">
@@ -377,6 +412,7 @@ export function AntreanVerifikasiPage({ jenisDefault = 'V1' }) {
                 const statusItem = statusAntreanDariItem(item);
                 const adalahBarang =
                   item?.jenis_antrian === 'V2' || item?.jenis_objek === 'Barang';
+                const waktu = formatTanggalDanJamWIB(item.tanggal_pengajuan);
 
                 return (
                   <Card
@@ -390,18 +426,23 @@ export function AntreanVerifikasiPage({ jenisDefault = 'V1' }) {
                             <img
                               src={item.bukti_url}
                               alt={item.nama_objek || 'Foto barang'}
-                              className="w-12 h-12 rounded-kecil object-cover border border-krem-200 shrink-0 bg-krem-100"
+                              className="w-12 h-12 rounded-sedang object-cover border border-teks-400/20 shrink-0 bg-krem-100"
                             />
                           ) : (
-                            <span className="inline-flex items-center justify-center w-12 h-12 rounded-kecil bg-krem-100 border border-krem-200 text-teks-400 shrink-0">
+                            <span className="inline-flex items-center justify-center w-12 h-12 rounded-sedang bg-krem-100 border border-teks-400/20 text-teks-400 shrink-0">
                               <Package className="w-5 h-5" aria-hidden="true" />
                             </span>
                           )
                         ) : null}
                         <div className="min-w-0">
-                          <span className="text-[12px] leading-[16px] font-semibold text-hijau-700 tabular-nums">
-                            #{item.id_objek} • {item.jenis_antrian}
-                          </span>
+                          <div className="flex flex-wrap items-center gap-1.5 mb-0.5">
+                            <span className="text-[13px] leading-[18px] font-semibold text-teks-900 tabular-nums">
+                              #{item.id_objek}
+                            </span>
+                            <span className="inline-flex items-center rounded-kecil bg-hijau-50 px-1.5 py-0.5 text-[11px] leading-[16px] font-semibold text-hijau-700">
+                              {item.jenis_antrian}
+                            </span>
+                          </div>
                           <h2 className="text-[18px] leading-[26px] font-semibold text-teks-900 break-words">
                             {item.nama_objek}
                           </h2>
@@ -416,9 +457,13 @@ export function AntreanVerifikasiPage({ jenisDefault = 'V1' }) {
 
                     <p className="text-[14px] leading-[20px] text-teks-600 tabular-nums">
                       Menunggu sejak:{' '}
-                      {item.tanggal_pengajuan
-                        ? `${formatTanggalWaktuWIB(item.tanggal_pengajuan)} WIB`
-                        : '-'}
+                      {waktu ? (
+                        <span className="whitespace-nowrap font-medium text-teks-900">
+                          {waktu.tanggal} ({waktu.jam} WIB)
+                        </span>
+                      ) : (
+                        '-'
+                      )}
                     </p>
 
                     {item.catatan_terakhir ? (

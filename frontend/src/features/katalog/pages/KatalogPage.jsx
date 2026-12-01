@@ -168,22 +168,9 @@ export function KatalogPage() {
         {/* Baris Atas: Breadcrumb Katalog + Chip Preferensi Aktif (sesuai referensi-ui) */}
         <div className="flex flex-col tablet:flex-row tablet:flex-wrap tablet:items-center justify-between gap-3">
           <div className="flex flex-col gap-1">
-            <p className="text-[12px] leading-[16px] font-semibold tracking-wide text-teks-600 uppercase">
-              Katalog Sirkular <span className="mx-1.5 text-teks-400">/</span>{' '}
-              <span className="text-hijau-700">Barang Tersedia</span>
-            </p>
             <h1 className="text-[28px] leading-[36px] tablet:text-[36px] tablet:leading-[44px] font-bold text-hijau-700">
               Cari Barang Sisa Pangan
             </h1>
-          </div>
-
-          <div className="inline-flex items-center gap-2 rounded-full bg-krem-100 border border-krem-200 px-3.5 py-2 text-[14px] leading-[20px] self-start tablet:self-auto max-w-full">
-            <span className="w-2.5 h-2.5 rounded-full bg-oranye-500 shrink-0" aria-hidden="true" />
-            <span className="text-teks-600 break-words">
-              Preferensi Aktif:{' '}
-              <strong className="font-semibold text-hijau-700">{labelPeruntukanAktif}</strong>
-              {jarakMaksEfektif ? ` (Maks. ${jarakMaksEfektif} km)` : ''}
-            </span>
           </div>
         </div>
 

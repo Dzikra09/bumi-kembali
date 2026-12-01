@@ -84,10 +84,6 @@ export function DaftarAkunPage() {
         {/* Header Halaman (selaras referensi-ui & Design_System.md) */}
         <div className="flex flex-col tablet:flex-row tablet:items-start tablet:justify-between gap-4">
           <div className="flex flex-col gap-1">
-            <div className="inline-flex items-center gap-1.5 text-[12px] leading-[16px] font-semibold uppercase tracking-wide text-hijau-700">
-              <Users className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>Tata Kelola Akun Pengguna</span>
-            </div>
             <h1 className="text-[28px] leading-[36px] tablet:text-[36px] tablet:leading-[44px] font-bold text-teks-900 break-words">
               Manajemen Akun Pengguna Lintas Peran
             </h1>
@@ -268,110 +264,124 @@ export function DaftarAkunPage() {
         ) : (
           <div className="flex flex-col gap-4">
             {/* Tabel Desktop (selaras referensi-ui/Admin - Kelola Akun Pengguna.png) */}
-            <Card className="hidden desktop:block overflow-x-auto p-0 tablet:p-0">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="border-b border-krem-200 bg-krem-100 text-[12px] leading-[16px] font-semibold uppercase tracking-wide text-teks-600">
-                    <th className="px-5 py-3.5">Pengguna &amp; ID</th>
-                    <th className="px-5 py-3.5">Peran &amp; Wilayah Tampil</th>
-                    <th className="px-5 py-3.5">Kontak Resmi</th>
-                    <th className="px-5 py-3.5">Status Verifikasi</th>
-                    <th className="px-5 py-3.5">Keaktifan</th>
-                    <th className="px-5 py-3.5 text-right">Aksi</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-krem-200 text-[16px] leading-[24px]">
-                  {items.map((item) => {
-                    const idAkun = idAkunDariItem(item);
-                    const peranUrl = peranUrlDariAkun(item);
-                    const detailPath = `/admin/akun/${peranUrl}/${encodeURIComponent(idAkun)}`;
-                    const infoStatus = infoStatusVerifikasiAkun(item);
-                    const inisial = buatInisialNama(item.nama);
+            <div className="hidden desktop:block rounded-besar border border-krem-200 bg-white overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="border-b border-teks-400/20 bg-krem-100 text-[12px] leading-[16px] font-semibold uppercase tracking-wide text-teks-600">
+                      <th className="px-4 py-3.5 whitespace-nowrap">Pengguna &amp; ID</th>
+                      <th className="px-4 py-3.5 whitespace-nowrap">Peran &amp; Wilayah</th>
+                      <th className="px-4 py-3.5 whitespace-nowrap">Kontak Resmi</th>
+                      <th className="px-4 py-3.5 whitespace-nowrap">Status Verifikasi</th>
+                      <th className="px-4 py-3.5 whitespace-nowrap">Keaktifan</th>
+                      <th className="px-4 py-3.5 text-right whitespace-nowrap">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-krem-200 text-[15px] leading-[22px]">
+                    {items.map((item) => {
+                      const idAkun = idAkunDariItem(item);
+                      const peranUrl = peranUrlDariAkun(item);
+                      const detailPath = `/admin/akun/${peranUrl}/${encodeURIComponent(idAkun)}`;
+                      const infoStatus = infoStatusVerifikasiAkun(item);
+                      const inisial = buatInisialNama(item.nama);
 
-                    return (
-                      <tr
-                        key={`${item.peran}-${idAkun}`}
-                        className="hover:bg-krem-50 transition-colors"
-                      >
-                        <td className="px-5 py-4 align-top">
-                          <div className="flex items-center gap-3">
-                            <span
-                              aria-hidden="true"
-                              className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-krem-100 border border-krem-200 text-[14px] font-bold text-hijau-700 shrink-0"
-                            >
-                              {inisial}
-                            </span>
-                            <div className="min-w-0 flex flex-col">
-                              <span className="font-semibold text-teks-900">{item.nama}</span>
-                              <span className="text-[13px] leading-[18px] text-teks-600 tabular-nums">
-                                {item.peran} • ID #{idAkun}
+                      return (
+                        <tr
+                          key={`${item.peran}-${idAkun}`}
+                          className="hover:bg-krem-50/80 transition-colors"
+                        >
+                          <td className="px-4 py-3.5 align-middle min-w-[210px]">
+                            <div className="flex items-center gap-3">
+                              <span
+                                aria-hidden="true"
+                                className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-krem-100 border border-teks-400/20 text-[14px] font-bold text-hijau-700 shrink-0"
+                              >
+                                {inisial}
+                              </span>
+                              <div className="min-w-0 flex flex-col gap-1">
+                                <span className="font-semibold text-teks-900 break-words leading-[20px]">
+                                  {item.nama}
+                                </span>
+                                <div className="inline-flex flex-wrap items-center gap-1.5">
+                                  <span className="inline-flex items-center rounded-kecil bg-hijau-50 px-1.5 py-0.5 text-[11px] leading-[16px] font-semibold text-hijau-700">
+                                    {item.peran}
+                                  </span>
+                                  <span className="inline-flex items-center rounded-kecil bg-krem-100 border border-teks-400/20 px-1.5 py-0.5 text-[11px] leading-[16px] font-semibold text-teks-600 tabular-nums">
+                                    ID #{idAkun}
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+                          </td>
+
+                          <td className="px-4 py-3.5 align-middle min-w-[170px]">
+                            <div className="flex flex-col gap-1">
+                              <span className="text-[14px] leading-[20px] font-medium text-teks-900">
+                                {labelPeranRingkas(item)}
+                              </span>
+                              {item.area_tampil ? (
+                                <span className="inline-flex items-center gap-1.5 text-[13px] leading-[18px] text-teks-600">
+                                  <MapPin className="w-3.5 h-3.5 shrink-0 text-teks-400" aria-hidden="true" />
+                                  <span className="break-words">{item.area_tampil}</span>
+                                </span>
+                              ) : (
+                                <span className="text-[12px] leading-[18px] text-teks-400 whitespace-nowrap">
+                                  Wilayah di detail akun
+                                </span>
+                              )}
+                            </div>
+                          </td>
+
+                          <td className="px-4 py-3.5 align-middle min-w-[200px]">
+                            <div className="flex flex-col gap-1">
+                              <span className="text-[14px] leading-[20px] font-medium text-teks-900 break-all">
+                                {item.email}
+                              </span>
+                              <span className="inline-flex items-center gap-1.5 text-[13px] leading-[18px] text-teks-600 tabular-nums">
+                                <Phone className="w-3.5 h-3.5 shrink-0 text-teks-400" aria-hidden="true" />
+                                <span>{item.kontak || '-'}</span>
                               </span>
                             </div>
-                          </div>
-                        </td>
+                          </td>
 
-                        <td className="px-5 py-4 align-top">
-                          <div className="flex flex-col gap-0.5">
-                            <span className="font-medium text-teks-900">
-                              {labelPeranRingkas(item)}
-                            </span>
-                            {item.area_tampil ? (
-                              <span className="inline-flex items-center gap-1 text-[13px] leading-[18px] text-teks-600">
-                                <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                                <span>{item.area_tampil}</span>
-                              </span>
-                            ) : (
-                              <span className="text-[13px] leading-[18px] text-teks-400">
-                                Alamat lengkap di detail akun
-                              </span>
-                            )}
-                          </div>
-                        </td>
+                          <td className="px-4 py-3.5 align-middle whitespace-nowrap">
+                            <Badge
+                              status={infoStatus.statusBadge}
+                              jenisEnum={infoStatus.jenisEnum}
+                              className="whitespace-nowrap"
+                            >
+                              {infoStatus.label}
+                            </Badge>
+                          </td>
 
-                        <td className="px-5 py-4 align-top">
-                          <div className="flex flex-col gap-0.5">
-                            <span className="text-[15px] leading-[22px] font-medium text-teks-900 break-all">
-                              {item.email}
-                            </span>
-                            <span className="inline-flex items-center gap-1 text-[13px] leading-[18px] text-teks-600 tabular-nums">
-                              <Phone className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                              <span>{item.kontak || '-'}</span>
-                            </span>
-                          </div>
-                        </td>
+                          <td className="px-4 py-3.5 align-middle whitespace-nowrap">
+                            <Badge
+                              status={item.aktif ? 'Diaktifkan' : 'Dinonaktifkan'}
+                              jenisEnum="hasil_verifikasi_t"
+                              className="whitespace-nowrap"
+                            >
+                              {item.aktif ? 'Aktif' : 'Dinonaktifkan'}
+                            </Badge>
+                          </td>
 
-                        <td className="px-5 py-4 align-top whitespace-nowrap">
-                          <Badge
-                            status={infoStatus.statusBadge}
-                            jenisEnum={infoStatus.jenisEnum}
-                          >
-                            {infoStatus.label}
-                          </Badge>
-                        </td>
-
-                        <td className="px-5 py-4 align-top whitespace-nowrap">
-                          <Badge
-                            status={item.aktif ? 'Diaktifkan' : 'Dinonaktifkan'}
-                            jenisEnum="hasil_verifikasi_t"
-                          >
-                            {item.aktif ? 'Aktif' : 'Dinonaktifkan'}
-                          </Badge>
-                        </td>
-
-                        <td className="px-5 py-4 align-top text-right whitespace-nowrap">
-                          <Link to={detailPath}>
-                            <Button varian="garis">
-                              <span>Detail</span>
-                              <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                            </Button>
-                          </Link>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </Card>
+                          <td className="px-4 py-3.5 align-middle text-right whitespace-nowrap">
+                            <Link to={detailPath} className="inline-block">
+                              <Button
+                                varian="garis"
+                                className="min-h-[40px] px-3.5 py-2 text-[14px] leading-[20px]"
+                              >
+                                <span>Detail</span>
+                                <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                              </Button>
+                            </Link>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
 
             {/* Daftar Kartu Mobile & Tablet (<desktop, Design_System.md Bag. 5: bukan tabel bergulir ke samping; label D-53) */}
             <div className="desktop:hidden flex flex-col gap-3">
@@ -389,7 +399,7 @@ export function DaftarAkunPage() {
                       <div className="flex items-start gap-3 min-w-0">
                         <span
                           aria-hidden="true"
-                          className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-krem-100 border border-krem-200 text-[14px] font-bold text-hijau-700 shrink-0 mt-0.5"
+                          className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-krem-100 border border-teks-400/20 text-[14px] font-bold text-hijau-700 shrink-0 mt-0.5"
                         >
                           {inisial}
                         </span>
@@ -400,9 +410,14 @@ export function DaftarAkunPage() {
                           <h2 className="text-[18px] leading-[26px] font-semibold text-teks-900 break-words">
                             {item.nama}
                           </h2>
-                          <span className="text-[12px] leading-[16px] text-teks-600 tabular-nums">
-                            {labelPeranRingkas(item)} • ID #{idAkun}
-                          </span>
+                          <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                            <span className="inline-flex items-center rounded-kecil bg-krem-100 border border-teks-400/20 px-1.5 py-0.5 text-[11px] leading-[16px] font-semibold text-teks-600 tabular-nums">
+                              ID #{idAkun}
+                            </span>
+                            <span className="text-[12px] leading-[16px] text-teks-600">
+                              {labelPeranRingkas(item)}
+                            </span>
+                          </div>
                         </div>
                       </div>
                     </div>

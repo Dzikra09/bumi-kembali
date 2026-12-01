@@ -3,20 +3,22 @@ import { Link } from 'react-router-dom';
 import {
   AlertCircle,
   Ban,
+  Building2,
+  Calendar,
   CheckCircle2,
   Clock,
   ExternalLink,
   ImageOff,
+  MapPin,
   RefreshCw,
   RotateCcw,
   Search,
-  ShieldAlert,
   ShieldCheck,
 } from 'lucide-react';
 import { Badge, Button, Card, Pagination, useToast } from '../../../components';
 import {
   formatKg,
-  formatTanggalWaktuWIB,
+  formatTanggalWIB,
   formatWaktu24JamWIB,
 } from '../../../core/utils';
 import { LayoutAdmin } from '../components/LayoutAdmin';
@@ -37,13 +39,53 @@ import { ambilDetailVerifikasiBarang } from '../api/verifikasiApi';
 const PER_HALAMAN = 20;
 const REGEX_ID_BARANG = /^BKM-\d{4}-\d{5}$/;
 
-function formatRentangJam(mulai, selesai) {
-  if (!mulai || !selesai) return '-';
+function ambilBagianWaktuWIB(nilai) {
+  if (!nilai) return null;
   try {
-    return `${formatWaktu24JamWIB(mulai)} – ${formatWaktu24JamWIB(selesai)} WIB`;
+    return {
+      tanggal: formatTanggalWIB(nilai),
+      jam: formatWaktu24JamWIB(nilai),
+    };
   } catch {
-    return '-';
+    return null;
   }
+}
+
+function renderRentangJamKurung(mulai, selesai) {
+  const awal = ambilBagianWaktuWIB(mulai);
+  if (!awal) return '-';
+
+  const akhir = ambilBagianWaktuWIB(selesai);
+  if (!akhir) {
+    return (
+      <span className="whitespace-nowrap">
+        {awal.tanggal} ({awal.jam} WIB)
+      </span>
+    );
+  }
+
+  if (awal.tanggal === akhir.tanggal) {
+    return (
+      <span className="inline-flex flex-wrap items-baseline gap-x-1">
+        <span className="whitespace-nowrap">{awal.tanggal}</span>
+        <span className="whitespace-nowrap">
+          ({awal.jam} – {akhir.jam} WIB)
+        </span>
+      </span>
+    );
+  }
+
+  return (
+    <span className="inline-flex flex-wrap items-baseline gap-x-1">
+      <span className="whitespace-nowrap">
+        {awal.tanggal} ({awal.jam})
+      </span>
+      <span aria-hidden="true">–</span>
+      <span className="whitespace-nowrap">
+        {akhir.tanggal} ({akhir.jam}) WIB
+      </span>
+    </span>
+  );
 }
 
 /**
@@ -245,10 +287,6 @@ export function AuditSisaMasakanPage() {
         {/* Header Halaman (selaras referensi-ui/Admin - Audit Sisa Masakan.png) */}
         <div className="flex flex-col tablet:flex-row tablet:items-start tablet:justify-between gap-4">
           <div className="flex flex-col gap-1">
-            <div className="inline-flex items-center gap-1.5 text-[12px] leading-[16px] font-semibold uppercase tracking-wide text-hijau-700">
-              <ShieldAlert className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>Konsol Kurasi • Audit Pasca-Tayang Sisa Masakan</span>
-            </div>
             <h1 className="text-[28px] leading-[36px] tablet:text-[36px] tablet:leading-[44px] font-bold text-teks-900 break-words">
               Audit Sisa Masakan
             </h1>
@@ -379,225 +417,199 @@ export function AuditSisaMasakanPage() {
           </Card>
         ) : (
           <div className="flex flex-col gap-4">
-            {/* Tabel Desktop (selaras referensi-ui) */}
-            <Card className="hidden desktop:block overflow-x-auto p-0 tablet:p-0">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="border-b border-krem-200 bg-krem-100 text-[12px] leading-[16px] font-semibold uppercase tracking-wide text-teks-600">
-                    <th className="px-4 py-3.5">Barang &amp; Foto</th>
-                    <th className="px-4 py-3.5">Pemasok Institusi</th>
-                    <th className="px-4 py-3.5">Kuantitas</th>
-                    <th className="px-4 py-3.5">Jendela Ambil (WIB)</th>
-                    <th className="px-4 py-3.5">Status &amp; Audit</th>
-                    <th className="px-4 py-3.5 text-right">Aksi Audit</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-krem-200 text-[16px] leading-[24px]">
-                  {itemsTampil.map((item) => {
-                    const statusTampil = item.status || item.status_barang || 'Tersedia';
-                    return (
-                      <tr key={item.id_barang} className="hover:bg-krem-50 transition-colors">
-                        <td className="px-4 py-4 align-top">
-                          <div className="flex items-start gap-3">
-                            <div className="w-16 h-16 rounded-kecil overflow-hidden bg-krem-100 border border-krem-200 shrink-0 flex items-center justify-center">
-                              {item.foto_url ? (
-                                <img
-                                  src={item.foto_url}
-                                  alt={`Foto ${item.nama_barang}`}
-                                  className="w-full h-full object-cover"
-                                />
-                              ) : (
-                                <ImageOff className="w-6 h-6 text-teks-400" aria-hidden="true" />
-                              )}
-                            </div>
-                            <div className="min-w-0 flex flex-col gap-1">
-                              <span className="font-semibold text-teks-900">
-                                {item.nama_barang}
-                              </span>
-                              <div className="flex flex-wrap items-center gap-2 text-[12px] leading-[16px] text-teks-600 tabular-nums">
-                                <span className="font-semibold text-hijau-700">
-                                  #{item.id_barang}
-                                </span>
-                                <span>• {item.peruntukan}</span>
-                                {item.asal_sisa ? <span>• {item.asal_sisa}</span> : null}
-                              </div>
-                            </div>
-                          </div>
-                        </td>
-
-                        <td className="px-4 py-4 align-top">
-                          <div className="flex flex-col gap-0.5">
-                            <span className="font-semibold text-teks-900">
-                              {item.nama_pemasok || '-'}
-                            </span>
-                            <span className="text-[13px] leading-[18px] text-teks-600">
-                              {item.tipe_pemasok || 'Institusi'}
-                            </span>
-                            {item.titik_serah_terima ? (
-                              <span className="text-[13px] leading-[18px] text-teks-600">
-                                Titik: {item.titik_serah_terima}
-                              </span>
-                            ) : null}
-                          </div>
-                        </td>
-
-                        <td className="px-4 py-4 align-top whitespace-nowrap">
-                          <span className="font-bold text-hijau-700 tabular-nums">
-                            {formatKg(item.jumlah_tersisa)}
-                          </span>
-                          <span className="block text-[13px] leading-[18px] text-teks-600 tabular-nums">
-                            dari {formatKg(item.jumlah_awal)}
-                          </span>
-                        </td>
-
-                        <td className="px-4 py-4 align-top whitespace-nowrap">
-                          <div className="flex flex-col gap-0.5 text-[14px] leading-[20px] tabular-nums">
-                            <span className="font-semibold text-teks-900">
-                              {formatRentangJam(item.jam_ambil_mulai, item.jam_ambil_selesai)}
-                            </span>
-                            <span className="text-[13px] leading-[18px] text-teks-600">
-                              Batas:{' '}
-                              {item.batas_waktu
-                                ? `${formatTanggalWaktuWIB(item.batas_waktu)} WIB`
-                                : '-'}
-                            </span>
-                          </div>
-                        </td>
-
-                        <td className="px-4 py-4 align-top whitespace-nowrap">
-                          <div className="flex flex-col items-start gap-1.5">
-                            <Badge status={statusTampil} jenisEnum="status_barang_t" />
-                            <Badge
-                              status={item.sudah_diaudit ? 'Sesuai' : 'Menunggu Verifikasi'}
-                            >
-                              {item.sudah_diaudit ? 'Sudah Diaudit' : 'Belum Diaudit'}
-                            </Badge>
-                          </div>
-                        </td>
-
-                        <td className="px-4 py-4 align-top text-right whitespace-nowrap">
-                          <div className="inline-flex flex-wrap items-center justify-end gap-2">
-                            <Button
-                              varian="sekunder"
-                              onClick={() => bukaModalAksi(item, 'Sesuai')}
-                            >
-                              <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
-                              <span>Sesuai</span>
-                            </Button>
-
-                            <Button
-                              varian="destruktif"
-                              onClick={() => bukaModalAksi(item, 'Tangguhkan')}
-                            >
-                              <Ban className="w-4 h-4" aria-hidden="true" />
-                              <span>Tangguhkan</span>
-                            </Button>
-
-                            <Link
-                              to={`/admin/verifikasi/barang/${encodeURIComponent(
-                                item.id_barang
-                              )}`}
-                              className="inline-flex items-center gap-1 min-h-[44px] px-2.5 text-[14px] font-semibold text-hijau-700 underline hover:text-hijau-900"
-                            >
-                              <span>Detail</span>
-                              <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-                            </Link>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </Card>
-
-            {/* Daftar Kartu Mobile & Tablet (<desktop, Design_System.md Bag. 5: bukan tabel bergulir ke samping) */}
-            <div className="desktop:hidden flex flex-col gap-3">
+            <div className="flex flex-col gap-4">
               {itemsTampil.map((item) => {
                 const statusTampil = item.status || item.status_barang || 'Tersedia';
+                const batas = ambilBagianWaktuWIB(item.batas_waktu);
+
                 return (
-                  <Card key={item.id_barang} className="flex flex-col gap-3">
-                    <div className="flex items-start gap-3">
-                      <div className="w-20 h-20 rounded-kecil overflow-hidden bg-krem-100 border border-krem-200 shrink-0 flex items-center justify-center">
-                        {item.foto_url ? (
-                          <img
-                            src={item.foto_url}
-                            alt={`Foto ${item.nama_barang}`}
-                            className="w-full h-full object-cover"
-                          />
-                        ) : (
-                          <ImageOff className="w-6 h-6 text-teks-400" aria-hidden="true" />
-                        )}
-                      </div>
-                      <div className="flex-1 min-w-0 flex flex-col gap-1">
-                        <span className="text-[12px] leading-[16px] font-semibold text-hijau-700 tabular-nums">
+                  <Card key={item.id_barang} className="flex flex-col gap-4">
+                    {/* Baris Header Kartu: Status + Kode + Peruntukan + Batas Waktu */}
+                    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pb-3 border-b border-krem-200">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge
+                          status={statusTampil}
+                          jenisEnum="status_barang_t"
+                          className="shrink-0 whitespace-nowrap"
+                        />
+                        <Badge
+                          status={item.sudah_diaudit ? 'Sesuai' : 'Menunggu Verifikasi'}
+                          className="shrink-0 whitespace-nowrap"
+                        >
+                          {item.sudah_diaudit ? 'Sudah Diaudit' : 'Belum Diaudit'}
+                        </Badge>
+                        <span className="inline-flex items-center rounded-kecil bg-krem-100 border border-teks-400/20 px-2 py-0.5 text-[13px] leading-[18px] font-semibold text-teks-900 tabular-nums">
                           #{item.id_barang}
                         </span>
-                        <h3 className="text-[18px] leading-[26px] font-semibold text-teks-900 break-words">
-                          {item.nama_barang}
-                        </h3>
-                        <p className="text-[14px] leading-[20px] text-teks-600 break-words">
-                          {item.nama_pemasok} ({item.tipe_pemasok || 'Institusi'})
-                        </p>
+                        {item.peruntukan ? (
+                          <span className="inline-flex items-center rounded-kecil bg-hijau-50 px-2 py-0.5 text-[12px] leading-[18px] font-semibold text-hijau-700">
+                            {item.peruntukan}
+                          </span>
+                        ) : null}
+                        {item.asal_sisa ? (
+                          <span className="inline-flex items-center rounded-kecil bg-krem-100 border border-teks-400/20 px-2 py-0.5 text-[12px] leading-[18px] font-medium text-teks-600">
+                            {item.asal_sisa}
+                          </span>
+                        ) : null}
+                      </div>
+
+                      <div className="inline-flex items-center gap-1.5 text-[13px] leading-[18px] text-teks-600 tabular-nums">
+                        <Clock className="w-4 h-4 shrink-0 text-teks-400" aria-hidden="true" />
+                        <span>
+                          Batas:{' '}
+                          {batas ? (
+                            <span className="font-medium text-teks-900 whitespace-nowrap">
+                              {batas.tanggal} ({batas.jam} WIB)
+                            </span>
+                          ) : (
+                            '-'
+                          )}
+                        </span>
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Badge
-                        status={statusTampil}
-                        jenisEnum="status_barang_t"
-                        className="shrink-0 whitespace-nowrap"
-                      />
-                      <Badge
-                        status={item.sudah_diaudit ? 'Sesuai' : 'Menunggu Verifikasi'}
-                        className="shrink-0 whitespace-nowrap"
-                      >
-                        {item.sudah_diaudit ? 'Sudah Diaudit' : 'Belum Diaudit'}
-                      </Badge>
-                    </div>
+                    {/* Baris Konten Utama: Foto & Barang | Pemasok & Jendela Ambil | Aksi Audit */}
+                    <div className="flex flex-col desktop:flex-row desktop:items-stretch gap-4">
+                      {/* Kiri: Foto, Nama Barang & Kuantitas */}
+                      <div className="flex items-start gap-3.5 desktop:w-[30%] desktop:min-w-[240px] min-w-0">
+                        <div className="w-20 h-20 tablet:w-24 tablet:h-24 shrink-0 rounded-sedang overflow-hidden bg-krem-100 border border-teks-400/20 flex items-center justify-center">
+                          {item.foto_url ? (
+                            <img
+                              src={item.foto_url}
+                              alt={`Foto ${item.nama_barang}`}
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <ImageOff className="w-6 h-6 text-teks-400" aria-hidden="true" />
+                          )}
+                        </div>
 
-                    <div className="rounded-kecil bg-krem-100 px-3 py-2 text-[14px] leading-[20px] text-teks-600 flex flex-col gap-1 tabular-nums">
-                      <p>
-                        Sisa:{' '}
-                        <strong className="text-hijau-700">
-                          {formatKg(item.jumlah_tersisa)}
-                        </strong>{' '}
-                        / {formatKg(item.jumlah_awal)}
-                      </p>
-                      <p className="flex items-start gap-1.5">
-                        <Clock className="w-4 h-4 text-hijau-700 shrink-0 mt-0.5" aria-hidden="true" />
-                        <span className="break-words">
-                          {formatRentangJam(item.jam_ambil_mulai, item.jam_ambil_selesai)}
-                        </span>
-                      </p>
-                    </div>
+                        <div className="min-w-0 flex-1 flex flex-col gap-1">
+                          <span className="text-[12px] leading-[16px] font-semibold uppercase tracking-wide text-oranye-700">
+                            Sisa Masakan
+                          </span>
+                          <h3 className="text-[17px] leading-[24px] font-semibold text-teks-900 break-words">
+                            {item.nama_barang}
+                          </h3>
+                          <p className="mt-0.5 text-[14px] leading-[20px] text-teks-600 tabular-nums">
+                            Tersisa:{' '}
+                            <strong className="font-semibold text-hijau-700">
+                              {formatKg(item.jumlah_tersisa)}
+                            </strong>{' '}
+                            / {formatKg(item.jumlah_awal)}
+                          </p>
+                        </div>
+                      </div>
 
-                    <div className="grid grid-cols-1 tablet:grid-cols-2 gap-2.5 pt-1">
-                      <Button
-                        varian="sekunder"
-                        lebarPenuh
-                        onClick={() => bukaModalAksi(item, 'Sesuai')}
-                      >
-                        <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-                        <span>Sesuai</span>
-                      </Button>
-                      <Button
-                        varian="destruktif"
-                        lebarPenuh
-                        onClick={() => bukaModalAksi(item, 'Tangguhkan')}
-                      >
-                        <Ban className="w-4 h-4 shrink-0" aria-hidden="true" />
-                        <span>Tangguhkan</span>
-                      </Button>
-                    </div>
+                      {/* Tengah: Kotak Pemasok Institusi & Jendela Ambil */}
+                      <div className="flex-1 min-w-0 rounded-sedang border border-teks-400/20 bg-krem-100 grid grid-cols-1 tablet:grid-cols-2 divide-y tablet:divide-y-0 tablet:divide-x divide-teks-400/20">
+                        {/* Kolom Pemasok Institusi */}
+                        <div className="p-3.5 tablet:px-4 tablet:py-3.5 flex flex-col gap-2 min-w-0">
+                          <span className="text-[12px] leading-[16px] font-semibold uppercase tracking-wide text-teks-400">
+                            Pemasok Institusi
+                          </span>
+                          <div className="flex items-start gap-2 text-[15px] leading-[22px] font-semibold text-teks-900">
+                            <Building2
+                              className="w-4 h-4 text-hijau-700 shrink-0 mt-0.5"
+                              aria-hidden="true"
+                            />
+                            <span className="min-w-0 break-words">
+                              {item.nama_pemasok || '-'}
+                            </span>
+                          </div>
 
-                    <Link
-                      to={`/admin/verifikasi/barang/${encodeURIComponent(item.id_barang)}`}
-                      className="inline-flex items-center justify-center gap-1 min-h-[44px] text-[14px] font-semibold text-hijau-700 underline"
-                    >
-                      <span>Lihat Detail Barang</span>
-                      <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    </Link>
+                          <div className="flex flex-col gap-1.5 text-[13px] leading-[18px] text-teks-600">
+                            <div className="flex items-start gap-2">
+                              <ShieldCheck
+                                className="w-4 h-4 shrink-0 mt-0.5 text-teks-400"
+                                aria-hidden="true"
+                              />
+                              <span>{item.tipe_pemasok || 'Institusi'}</span>
+                            </div>
+                            {item.titik_serah_terima ? (
+                              <div className="flex items-start gap-2">
+                                <MapPin
+                                  className="w-4 h-4 shrink-0 mt-0.5 text-teks-400"
+                                  aria-hidden="true"
+                                />
+                                <span className="min-w-0 break-words">
+                                  {item.titik_serah_terima}
+                                </span>
+                              </div>
+                            ) : null}
+                          </div>
+                        </div>
+
+                        {/* Kolom Jendela Ambil & Batas Tayang */}
+                        <div className="p-3.5 tablet:px-4 tablet:py-3.5 flex flex-col gap-2 min-w-0">
+                          <span className="text-[12px] leading-[16px] font-semibold uppercase tracking-wide text-teks-400">
+                            Jendela Ambil (WIB)
+                          </span>
+                          <div className="flex items-start gap-2 text-[14px] leading-[20px] font-semibold text-teks-900 tabular-nums">
+                            <Clock
+                              className="w-4 h-4 text-hijau-700 shrink-0 mt-0.5"
+                              aria-hidden="true"
+                            />
+                            <span className="min-w-0">
+                              {renderRentangJamKurung(
+                                item.jam_ambil_mulai,
+                                item.jam_ambil_selesai
+                              )}
+                            </span>
+                          </div>
+
+                          <div className="flex items-start gap-2 text-[13px] leading-[18px] text-teks-600 tabular-nums">
+                            <Calendar
+                              className="w-4 h-4 shrink-0 mt-0.5 text-teks-400"
+                              aria-hidden="true"
+                            />
+                            <span>
+                              Batas:{' '}
+                              {batas ? (
+                                <span className="whitespace-nowrap font-medium text-teks-900">
+                                  {batas.tanggal} ({batas.jam} WIB)
+                                </span>
+                              ) : (
+                                '-'
+                              )}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Kanan: Aksi Audit */}
+                      <div className="w-full desktop:w-[210px] shrink-0 flex flex-col justify-center gap-2">
+                        <div className="grid grid-cols-1 tablet:grid-cols-2 desktop:flex desktop:flex-col gap-2">
+                          <Button
+                            varian="sekunder"
+                            lebarPenuh
+                            onClick={() => bukaModalAksi(item, 'Sesuai')}
+                          >
+                            <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+                            <span>Sesuai</span>
+                          </Button>
+
+                          <Button
+                            varian="destruktif"
+                            lebarPenuh
+                            onClick={() => bukaModalAksi(item, 'Tangguhkan')}
+                          >
+                            <Ban className="w-4 h-4 shrink-0" aria-hidden="true" />
+                            <span>Tangguhkan</span>
+                          </Button>
+                        </div>
+
+                        <Link
+                          to={`/admin/verifikasi/barang/${encodeURIComponent(
+                            item.id_barang
+                          )}`}
+                          className="inline-flex items-center justify-center gap-1.5 min-h-[40px] rounded-sedang border border-teks-400/20 bg-white px-3.5 py-2 text-[14px] leading-[20px] font-semibold text-hijau-700 hover:bg-krem-100 transition-colors"
+                        >
+                          <span>Lihat Detail</span>
+                          <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        </Link>
+                      </div>
+                    </div>
                   </Card>
                 );
               })}
@@ -693,14 +705,25 @@ export function AuditSisaMasakanPage() {
                         {item.nama_barang}
                       </h3>
 
-                      <p className="text-[14px] leading-[20px] text-teks-600 tabular-nums">
-                        Jam ambil:{' '}
-                        {formatRentangJam(item.jam_ambil_mulai, item.jam_ambil_selesai)} • Batas
-                        waktu:{' '}
-                        {item.batas_waktu
-                          ? `${formatTanggalWaktuWIB(item.batas_waktu)} WIB`
-                          : '-'}
-                      </p>
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] leading-[20px] text-teks-600 tabular-nums">
+                        <span>
+                          Jam ambil:{' '}
+                          <span className="font-medium text-teks-900">
+                            {renderRentangJamKurung(item.jam_ambil_mulai, item.jam_ambil_selesai)}
+                          </span>
+                        </span>
+                        <span>
+                          Batas waktu:{' '}
+                          <span className="font-medium text-teks-900">
+                            {item.batas_waktu
+                              ? (() => {
+                                  const b = ambilBagianWaktuWIB(item.batas_waktu);
+                                  return b ? `${b.tanggal} (${b.jam} WIB)` : '-';
+                                })()
+                              : '-'}
+                          </span>
+                        </span>
+                      </div>
 
                       {item.catatan_verifikasi ? (
                         <p className="text-[14px] leading-[20px] text-teks-900">

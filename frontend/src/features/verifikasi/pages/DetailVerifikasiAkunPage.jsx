@@ -187,9 +187,14 @@ export function DetailVerifikasiAkunPage() {
             <Card className="flex flex-col tablet:flex-row tablet:items-center justify-between gap-4">
               <div className="flex flex-col gap-2 min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[14px] leading-[20px] font-semibold text-hijau-700 tabular-nums">
-                    {adalahPemasok ? 'V3 • Akun Pemasok Institusi' : 'V1 • Akun Penerima'} • #
-                    {akun.id_pemasok || akun.id_penerima || id}
+                  <span className="inline-flex items-center rounded-kecil bg-hijau-50 px-2 py-0.5 text-[12px] leading-[18px] font-semibold text-hijau-700">
+                    {adalahPemasok ? 'V3' : 'V1'}
+                  </span>
+                  <span className="text-[13px] leading-[18px] font-medium text-teks-600">
+                    {adalahPemasok ? 'Akun Pemasok Institusi' : 'Akun Penerima'}
+                  </span>
+                  <span className="inline-flex items-center rounded-kecil bg-krem-100 border border-teks-400/20 px-2 py-0.5 text-[13px] leading-[18px] font-semibold text-teks-900 tabular-nums">
+                    #{akun.id_pemasok || akun.id_penerima || id}
                   </span>
                   <Badge status={statusAkun} jenisEnum={jenisEnumStatus} className="shrink-0 whitespace-nowrap" />
                   {akun.aktif === false ? (

@@ -211,7 +211,7 @@ export function DashboardPemasokPage() {
                   Riwayat Limbah Terolah
                 </h2>
                 <p className="mt-1 text-[16px] leading-[24px] text-teks-600">
-                  Akumulasi volume sisa pangan yang berhasil disalurkan per kategori (kg, zona WIB).
+                  Akumulasi volume sisa pangan yang berhasil disalurkan per kategori.
                 </p>
               </div>
 

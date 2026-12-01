@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { CheckCircle2, Lock } from 'lucide-react';
 import { Button, useToast } from '../../../components';
 import { useAuth, ruteDashboardPeran } from '../../../core/auth';
 import { AuthLayout } from '../components/AuthLayout';
@@ -75,10 +76,40 @@ export function MasukPage() {
     );
   }
 
+  const panelSamping = (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-3">
+        <h2 className="text-[28px] leading-[36px] font-bold text-white">
+          Selamat Datang Kembali di BumiKembali
+        </h2>
+        <p className="text-[16px] leading-[24px] text-krem-100">
+          Satu pintu masuk untuk Pemasok, Penerima, dan Admin. Setelah masuk, kamu langsung
+          diarahkan ke halaman kerja sesuai peran akunmu.
+        </p>
+      </div>
+
+      <ul className="flex flex-col gap-3.5 text-[15px] leading-[22px] text-krem-50">
+        <li className="flex items-start gap-3">
+          <CheckCircle2 className="w-5 h-5 text-oranye-300 shrink-0 mt-0.5" aria-hidden="true" />
+          <span>Pemasok mencatat unggahan sisa pangan hanya dalam beberapa langkah singkat.</span>
+        </li>
+        <li className="flex items-start gap-3">
+          <CheckCircle2 className="w-5 h-5 text-oranye-300 shrink-0 mt-0.5" aria-hidden="true" />
+          <span>Penerima memantau ketersediaan bahan dan status pesanan secara langsung.</span>
+        </li>
+        <li className="flex items-start gap-3">
+          <Lock className="w-5 h-5 text-oranye-300 shrink-0 mt-0.5" aria-hidden="true" />
+          <span>Titik dapur dan data kontak terlindungi hingga pesanan dikonfirmasi.</span>
+        </li>
+      </ul>
+    </div>
+  );
+
   return (
     <AuthLayout
       judul="Masuk ke Akun"
       subjudul="Gunakan email dan kata sandi yang sudah terdaftar."
+      panelSamping={panelSamping}
     >
       <form onSubmit={tanganiSubmit} noValidate className="flex flex-col gap-5">
         <InputField

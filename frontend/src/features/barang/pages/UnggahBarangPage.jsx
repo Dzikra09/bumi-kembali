@@ -302,7 +302,7 @@ export function UnggahBarangPage() {
     <div className="min-h-screen bg-krem-50 text-teks-900">
       <NavigasiPeran />
 
-      <main className="max-w-[1024px] mx-auto px-4 tablet:px-6 py-6 tablet:py-8 flex flex-col gap-6">
+      <main className="w-full max-w-[1280px] mx-auto px-4 tablet:px-6 py-6 tablet:py-8 flex flex-col gap-6">
         <div className="flex flex-col tablet:flex-row tablet:items-center tablet:justify-between gap-3 tablet:gap-4">
           <h1 className="text-[28px] leading-[36px] tablet:text-[36px] tablet:leading-[44px] font-bold text-hijau-700">
             Unggah Sisa Bahan Pangan
@@ -409,7 +409,7 @@ export function UnggahBarangPage() {
                 </div>
 
                 <span className="text-[14px] leading-[20px] text-teks-600">
-                  Maks. 3 Foto • Format JPG/PNG (Maks 2 MB)
+                  Maks. 3 Foto Format JPG/PNG (Maks 2 MB)
                 </span>
               </div>
 
@@ -537,40 +537,42 @@ export function UnggahBarangPage() {
                 </h2>
               </div>
 
-              <div className="w-full tablet:max-w-xs flex flex-col gap-1.5">
-                <div className="flex items-center rounded-kecil bg-krem-100 border border-transparent focus-within:outline focus-within:outline-2 focus-within:outline-hijau-500">
-                  <input
-                    id="unggah-jumlah-awal"
-                    name="jumlah_awal"
-                    type="number"
-                    step="0.01"
-                    min="0.01"
-                    value={jumlahAwal}
-                    onChange={(e) => {
-                      setJumlahAwal(e.target.value);
-                      hapusGalat('jumlah_awal');
-                    }}
-                    placeholder="25"
-                    disabled={mutasiTambah.isPending || !bolehUnggah}
-                    aria-label="Perkiraan jumlah dalam kilogram"
-                    aria-invalid={Boolean(galatKolom.jumlah_awal)}
-                    className="w-full min-h-[48px] px-4 py-2.5 bg-transparent text-[22px] font-bold text-teks-900 placeholder:text-teks-400 tabular-nums focus:outline-none disabled:opacity-60"
-                  />
-                  <span className="pr-4 text-[18px] font-bold text-hijau-700 shrink-0">
-                    Kg
-                  </span>
+              <div className="flex flex-col tablet:flex-row tablet:items-start gap-3 tablet:gap-5">
+                <div className="w-full tablet:w-64 shrink-0 flex flex-col gap-1.5">
+                  <div className="flex items-center rounded-kecil bg-krem-100 border border-transparent focus-within:outline focus-within:outline-2 focus-within:outline-hijau-500">
+                    <input
+                      id="unggah-jumlah-awal"
+                      name="jumlah_awal"
+                      type="number"
+                      step="0.01"
+                      min="0.01"
+                      value={jumlahAwal}
+                      onChange={(e) => {
+                        setJumlahAwal(e.target.value);
+                        hapusGalat('jumlah_awal');
+                      }}
+                      placeholder="25"
+                      disabled={mutasiTambah.isPending || !bolehUnggah}
+                      aria-label="Perkiraan jumlah dalam kilogram"
+                      aria-invalid={Boolean(galatKolom.jumlah_awal)}
+                      className="w-full min-h-[48px] px-4 py-2.5 bg-transparent text-[22px] font-bold text-teks-900 placeholder:text-teks-400 tabular-nums focus:outline-none disabled:opacity-60"
+                    />
+                    <span className="pr-4 text-[18px] font-bold text-hijau-700 shrink-0">
+                      Kg
+                    </span>
+                  </div>
+
+                  {galatKolom.jumlah_awal ? (
+                    <p role="alert" className="text-[14px] leading-[20px] font-medium text-merah-700">
+                      {galatKolom.jumlah_awal}
+                    </p>
+                  ) : null}
                 </div>
 
-                {galatKolom.jumlah_awal ? (
-                  <p role="alert" className="text-[14px] leading-[20px] font-medium text-merah-700">
-                    {galatKolom.jumlah_awal}
-                  </p>
-                ) : null}
+                <p className="text-[14px] leading-[20px] text-teks-600 tablet:pt-2 max-w-xl">
+                  Estimasi kasar diperbolehkan. Timbangan pasti dicatat saat serah terima di lapangan.
+                </p>
               </div>
-
-              <p className="text-[14px] leading-[20px] text-teks-600">
-                Estimasi kasar diperbolehkan. Timbangan pasti dicatat saat serah terima di lapangan.
-              </p>
             </section>
 
             {/* Langkah 4: Rentang Jam Pengambilan (24 jam WIB, ISO 8601 +07:00) */}
@@ -587,34 +589,38 @@ export function UnggahBarangPage() {
                 </h2>
               </div>
 
-              <div className="grid grid-cols-1 tablet:grid-cols-2 gap-4">
-                <DateTimeWibField
-                  id="unggah-jam-mulai"
-                  label="Jam Mulai Siap Diambil"
-                  value={jamMulai}
-                  onChange={(val) => {
-                    setJamMulai(val);
-                    hapusGalat('jam_ambil_mulai');
-                  }}
-                  minTanggal={tanggalHariIniWib()}
-                  wajib
-                  galat={galatKolom.jam_ambil_mulai}
-                  disabled={mutasiTambah.isPending || !bolehUnggah}
-                />
+              <div className="grid grid-cols-1 desktop:grid-cols-2 gap-4">
+                <div className="rounded-sedang bg-krem-50 border border-krem-200 p-3.5">
+                  <DateTimeWibField
+                    id="unggah-jam-mulai"
+                    label="Jam Mulai Siap Diambil"
+                    value={jamMulai}
+                    onChange={(val) => {
+                      setJamMulai(val);
+                      hapusGalat('jam_ambil_mulai');
+                    }}
+                    minTanggal={tanggalHariIniWib()}
+                    wajib
+                    galat={galatKolom.jam_ambil_mulai}
+                    disabled={mutasiTambah.isPending || !bolehUnggah}
+                  />
+                </div>
 
-                <DateTimeWibField
-                  id="unggah-jam-selesai"
-                  label="Batas Jam Terakhir"
-                  value={jamSelesai}
-                  onChange={(val) => {
-                    setJamSelesai(val);
-                    hapusGalat('jam_ambil_selesai');
-                  }}
-                  minTanggal={tanggalHariIniWib()}
-                  wajib
-                  galat={galatKolom.jam_ambil_selesai}
-                  disabled={mutasiTambah.isPending || !bolehUnggah}
-                />
+                <div className="rounded-sedang bg-krem-50 border border-krem-200 p-3.5">
+                  <DateTimeWibField
+                    id="unggah-jam-selesai"
+                    label="Batas Jam Terakhir"
+                    value={jamSelesai}
+                    onChange={(val) => {
+                      setJamSelesai(val);
+                      hapusGalat('jam_ambil_selesai');
+                    }}
+                    minTanggal={tanggalHariIniWib()}
+                    wajib
+                    galat={galatKolom.jam_ambil_selesai}
+                    disabled={mutasiTambah.isPending || !bolehUnggah}
+                  />
+                </div>
               </div>
 
               <div className="flex items-start gap-3 rounded-sedang bg-hijau-50 px-4 py-3 text-hijau-700">
@@ -809,44 +815,46 @@ export function UnggahBarangPage() {
                     </div>
                   </div>
 
-                  {/* Deskripsi */}
-                  <div className="flex flex-col gap-1.5">
-                    <label
-                      htmlFor="unggah-deskripsi"
-                      className="text-[16px] leading-[24px] font-medium text-teks-900"
-                    >
-                      Deskripsi Tambahan
-                    </label>
-                    <textarea
-                      id="unggah-deskripsi"
-                      name="deskripsi"
-                      rows={2}
-                      value={deskripsi}
-                      onChange={(e) => setDeskripsi(e.target.value)}
-                      placeholder="Contoh: Kemasan karung 2 ikat besar di area loading dock."
-                      disabled={mutasiTambah.isPending || !bolehUnggah}
-                      className="w-full px-3.5 py-2.5 rounded-kecil bg-krem-100 text-[16px] leading-[24px] text-teks-900 placeholder:text-teks-400 border border-transparent focus-visible:outline focus-visible:outline-2 focus-visible:outline-hijau-500 disabled:opacity-60"
-                    />
-                  </div>
+                  <div className="grid grid-cols-1 tablet:grid-cols-2 gap-4">
+                    {/* Deskripsi */}
+                    <div className="flex flex-col gap-1.5">
+                      <label
+                        htmlFor="unggah-deskripsi"
+                        className="text-[16px] leading-[24px] font-medium text-teks-900"
+                      >
+                        Deskripsi Tambahan
+                      </label>
+                      <textarea
+                        id="unggah-deskripsi"
+                        name="deskripsi"
+                        rows={2}
+                        value={deskripsi}
+                        onChange={(e) => setDeskripsi(e.target.value)}
+                        placeholder="Contoh: Kemasan karung 2 ikat besar di area loading dock."
+                        disabled={mutasiTambah.isPending || !bolehUnggah}
+                        className="w-full px-3.5 py-2.5 rounded-kecil bg-krem-100 text-[16px] leading-[24px] text-teks-900 placeholder:text-teks-400 border border-transparent focus-visible:outline focus-visible:outline-2 focus-visible:outline-hijau-500 disabled:opacity-60"
+                      />
+                    </div>
 
-                  {/* Kondisi */}
-                  <div className="flex flex-col gap-1.5">
-                    <label
-                      htmlFor="unggah-kondisi"
-                      className="text-[16px] leading-[24px] font-medium text-teks-900"
-                    >
-                      Kondisi Bahan
-                    </label>
-                    <textarea
-                      id="unggah-kondisi"
-                      name="kondisi"
-                      rows={2}
-                      value={kondisi}
-                      onChange={(e) => setKondisi(e.target.value)}
-                      placeholder="Contoh: Segar, baru disortir pagi ini, sedikit lembap."
-                      disabled={mutasiTambah.isPending || !bolehUnggah}
-                      className="w-full px-3.5 py-2.5 rounded-kecil bg-krem-100 text-[16px] leading-[24px] text-teks-900 placeholder:text-teks-400 border border-transparent focus-visible:outline focus-visible:outline-2 focus-visible:outline-hijau-500 disabled:opacity-60"
-                    />
+                    {/* Kondisi */}
+                    <div className="flex flex-col gap-1.5">
+                      <label
+                        htmlFor="unggah-kondisi"
+                        className="text-[16px] leading-[24px] font-medium text-teks-900"
+                      >
+                        Kondisi Bahan
+                      </label>
+                      <textarea
+                        id="unggah-kondisi"
+                        name="kondisi"
+                        rows={2}
+                        value={kondisi}
+                        onChange={(e) => setKondisi(e.target.value)}
+                        placeholder="Contoh: Segar, baru disortir pagi ini, sedikit lembap."
+                        disabled={mutasiTambah.isPending || !bolehUnggah}
+                        className="w-full px-3.5 py-2.5 rounded-kecil bg-krem-100 text-[16px] leading-[24px] text-teks-900 placeholder:text-teks-400 border border-transparent focus-visible:outline focus-visible:outline-2 focus-visible:outline-hijau-500 disabled:opacity-60"
+                      />
+                    </div>
                   </div>
                 </div>
               ) : null}

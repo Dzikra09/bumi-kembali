@@ -5,6 +5,7 @@ import {
   ArrowLeft,
   Ban,
   CheckCircle2,
+  Clock,
   ExternalLink,
   FileText,
   History,
@@ -18,7 +19,12 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { Badge, Button, Card, useToast } from '../../../components';
-import { buatTautanWhatsApp, formatTanggalWaktuWIB } from '../../../core/utils';
+import {
+  buatTautanWhatsApp,
+  formatTanggalWIB,
+  formatTanggalWaktuWIB,
+  formatWaktu24JamWIB,
+} from '../../../core/utils';
 import {
   LayoutAdmin,
   adalahBerkasPdf,
@@ -236,10 +242,13 @@ export function DetailAkunPage() {
           <>
             {/* Header Detail Akun + Tombol Aksi */}
             <Card className="flex flex-col desktop:flex-row desktop:items-center justify-between gap-4">
-              <div className="flex flex-col gap-2 min-w-0">
+              <div className="flex flex-col gap-2.5 min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[14px] leading-[20px] font-semibold text-hijau-700 tabular-nums break-words">
-                    {formatLabelKartuAkunD53(akun)} • ID #{idAkunDariItem(akun) || id}
+                  <span className="text-[14px] leading-[20px] font-semibold text-hijau-700 break-words">
+                    {formatLabelKartuAkunD53(akun)}
+                  </span>
+                  <span className="inline-flex items-center rounded-kecil bg-krem-100 border border-teks-400/20 px-2 py-0.5 text-[12px] leading-[18px] font-semibold text-teks-900 tabular-nums">
+                    ID #{idAkunDariItem(akun) || id}
                   </span>
                   {infoStatus ? (
                     <Badge status={infoStatus.statusBadge} jenisEnum={infoStatus.jenisEnum} className="shrink-0 whitespace-nowrap">
@@ -259,16 +268,26 @@ export function DetailAkunPage() {
                   {akun.nama}
                 </h1>
 
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] leading-[20px] text-teks-600 tabular-nums">
-                  <span>{labelPeranRingkas(akun)}</span>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[14px] leading-[20px] text-teks-600 tabular-nums">
+                  <span className="font-medium text-teks-900">{labelPeranRingkas(akun)}</span>
                   {akun.persetujuan_privasi_pada ? (
-                    <span>
-                      • Terdaftar sejak {formatTanggalWaktuWIB(akun.persetujuan_privasi_pada)} WIB
+                    <span className="inline-flex items-center gap-1.5">
+                      <Clock className="w-4 h-4 shrink-0 text-teks-400" aria-hidden="true" />
+                      <span>
+                        Terdaftar sejak {formatTanggalWIB(akun.persetujuan_privasi_pada)} ({formatWaktu24JamWIB(akun.persetujuan_privasi_pada)} WIB)
+                      </span>
                     </span>
                   ) : null}
                   {!adalahAdmin ? (
-                    <span>
-                      • Profil: {akun.profil_lengkap ? 'Sudah Lengkap' : 'Belum Lengkap'}
+                    <span className="inline-flex items-center gap-1.5">
+                      {akun.profil_lengkap ? (
+                        <CheckCircle2 className="w-4 h-4 shrink-0 text-hijau-700" aria-hidden="true" />
+                      ) : (
+                        <AlertCircle className="w-4 h-4 shrink-0 text-oranye-700" aria-hidden="true" />
+                      )}
+                      <span>
+                        Profil: {akun.profil_lengkap ? 'Sudah Lengkap' : 'Belum Lengkap'}
+                      </span>
                     </span>
                   ) : null}
                 </div>
@@ -411,7 +430,7 @@ export function DetailAkunPage() {
                         />
                         <div className="flex flex-col gap-1">
                           <span className="text-[12px] leading-[16px] font-semibold uppercase text-teks-600">
-                            Alamat Lengkap (Akses Khusus Pengelolaan Akun Admin • D-56)
+                            Alamat Lengkap (Akses Khusus Pengelolaan Akun Admin - D-56)
                           </span>
                           <p className="text-[16px] leading-[24px] text-teks-900 whitespace-pre-line">
                             {akun.alamat || 'Alamat belum dilengkapi'}
