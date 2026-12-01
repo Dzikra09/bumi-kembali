@@ -56,5 +56,10 @@ Backend dan frontend saat ini masih berupa skeleton folder kosong. Instruksi len
 | **Admin** | Administrator Sistem | ``admin.uji@bumikembali.id`` | `BumiKembali123!` |
 | **Pemasok** | Usaha (`status_v3`: Tidak Berlaku) | `katering.berkah@bumikembali.id` | `BumiKembali123!` |
 | **Pemasok** | Institusi (`status_v3`: Terverifikasi) | `hotel.grandcipta@bumikembali.id` | `BumiKembali123!` |
+| **Pemasok** | Institusi (`status_v3`: Terverifikasi) | `dprmbg123@gmail.com` | `dprmbg123!` |
 | **Penerima** | Ternak (`status_verifikasi`: Terverifikasi) | `peternak.mandiri@bumikembali.id` | `BumiKembali123!` |
 | **Penerima** | Kompos (`status_verifikasi`: Belum Mengajukan) | `kompos.lestari@bumikembali.id` | `BumiKembali123!` |
+
+#### BumiKembali Produksi (Development)
+> Proyek Supabase production terpisah (`bumikembali-prod`) sudah dibuat sejak 01-12-2026. 
+> Kredensialnya disimpan di pengelola rahasia tim, folder "BumiKembali - Production".
