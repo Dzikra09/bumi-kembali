@@ -6,9 +6,12 @@ import { KATEGORI_SEMANTIK } from '../core/utils/status';
  * Komponen Toast & ToastProvider (Design_System.md Bagian 8).
  * - Muncul di sudut kanan atas.
  * - Latar dan teks mengikuti 4 kategori semantik (Positif, Menunggu, Netral, Negatif).
- * - Hilang otomatis setelah 5 detik, KECUALI untuk galat (Negatif) yang tetap
- *   tampil sampai ditutup manual oleh pengguna.
+ * - Seluruh tipe notifikasi Toast (termasuk galat/Negatif) otomatis tertutup setelah 1,5 detik
+ *   sesuai penyesuaian tampilan agar tidak menumpuk lama di layar.
  */
+
+const DURASI_TOAST_MS = 1500;
+const MAKS_TOAST_AKTIF = 3;
 
 const PETA_TIPE_KE_KATEGORI = {
   sukses: 'Positif',
@@ -35,18 +38,17 @@ export function Toast({ id, pesan, tipe = 'info', onTutup }) {
   const isGalat = namaKategori === 'Negatif';
 
   useEffect(() => {
-    if (isGalat) return undefined;
     const timer = setTimeout(() => {
       onTutup?.(id);
-    }, 5000);
+    }, DURASI_TOAST_MS);
     return () => clearTimeout(timer);
-  }, [id, isGalat, onTutup]);
+  }, [id, onTutup]);
 
   return (
     <div
       role={isGalat ? 'alert' : 'status'}
       className={[
-        'flex items-start gap-3 w-full max-w-sm p-4 rounded-besar shadow-elevasi-1 border border-krem-200',
+        'flex items-start gap-3 w-full max-w-sm px-4 py-3 rounded-besar shadow-elevasi-1 border border-krem-200',
         gaya.kelasLatar,
         gaya.kelasTeks,
       ].join(' ')}
@@ -76,7 +78,12 @@ export function ToastProvider({ children }) {
 
   const tampilkanToast = useCallback((pesan, tipe = 'info') => {
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-    setDaftarToast((sebelumnya) => [...sebelumnya, { id, pesan, tipe }]);
+    setDaftarToast((sebelumnya) => {
+      const tanpaDuplikat = sebelumnya.filter(
+        (item) => !(item.pesan === pesan && item.tipe === tipe)
+      );
+      return [...tanpaDuplikat.slice(-(MAKS_TOAST_AKTIF - 1)), { id, pesan, tipe }];
+    });
     return id;
   }, []);
 
@@ -86,7 +93,7 @@ export function ToastProvider({ children }) {
       {/* Kontainer sudut kanan atas */}
       <div
         aria-live="polite"
-        className="fixed top-4 right-4 z-50 flex flex-col gap-3 pointer-events-none max-w-[calc(100vw-2rem)]"
+        className="fixed top-4 right-4 z-50 flex flex-col gap-2.5 pointer-events-none max-w-[calc(100vw-2rem)]"
       >
         {daftarToast.map((item) => (
           <div key={item.id} className="pointer-events-auto">

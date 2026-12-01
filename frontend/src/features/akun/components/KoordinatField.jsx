@@ -121,7 +121,7 @@ export function KoordinatField({
       <div className="flex items-start gap-2.5 rounded-kecil bg-hijau-50 px-3.5 py-2.5 text-[14px] leading-[20px] text-hijau-700">
         <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
         <span>
-          Koordinat persis tidak pernah ditampilkan ke pengguna lain. Perubahan titik lokasi
+          Perubahan titik lokasi
           dibatasi maksimal 3 kali dalam 24 jam.
         </span>
       </div>

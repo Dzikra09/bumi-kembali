@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import imageCompression from 'browser-image-compression';
+import { CheckCircle2, ShieldCheck } from 'lucide-react';
 import { Button, useToast } from '../../../components';
 import { useAuth, ruteDashboardPeran } from '../../../core/auth';
 import { normalkanNomorWhatsApp } from '../../../core/utils';
@@ -232,10 +233,46 @@ export function DaftarPage() {
     });
   }
 
+  const panelSamping = (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-3">
+        <h2 className="text-[28px] leading-[36px] font-bold text-white">
+          Salurkan dan Manfaatkan Sisa Pangan Secara Terukur
+        </h2>
+        <p className="text-[16px] leading-[24px] text-krem-100">
+          Pilih peran sesuai kebutuhanmu, lengkapi data dasar, dan mulai berkoordinasi dengan
+          aman melalui verifikasi berjenjang.
+        </p>
+      </div>
+
+      <ul className="flex flex-col gap-3.5 text-[15px] leading-[22px] text-krem-50">
+        <li className="flex items-start gap-3">
+          <CheckCircle2 className="w-5 h-5 text-oranye-300 shrink-0 mt-0.5" aria-hidden="true" />
+          <span>
+            <strong>Pemasok:</strong> Perorangan dan Usaha langsung aktif; Institusi melewati
+            verifikasi legitimasi V3.
+          </span>
+        </li>
+        <li className="flex items-start gap-3">
+          <CheckCircle2 className="w-5 h-5 text-oranye-300 shrink-0 mt-0.5" aria-hidden="true" />
+          <span>
+            <strong>Penerima:</strong> Unggah bukti kegiatan sekarang atau nanti di Profil untuk
+            verifikasi V1 sebelum memesan.
+          </span>
+        </li>
+        <li className="flex items-start gap-3">
+          <ShieldCheck className="w-5 h-5 text-oranye-300 shrink-0 mt-0.5" aria-hidden="true" />
+          <span>Data pribadi dikelola sesuai Kebijakan Privasi BumiKembali (UU No. 27/2022).</span>
+        </li>
+      </ul>
+    </div>
+  );
+
   return (
     <AuthLayout
       judul="Daftar Akun Baru"
       subjudul="Buat akun sebagai Pemasok sisa pangan atau Penerima bahan."
+      panelSamping={panelSamping}
     >
       <form onSubmit={tanganiSubmit} noValidate className="flex flex-col gap-5">
         {/* Pemilihan Peran */}
@@ -283,7 +320,7 @@ export function DaftarPage() {
               <span className="text-merah-700 ml-1" aria-hidden="true">*</span>
             </legend>
 
-            <div className="flex flex-col gap-2">
+            <div className="grid grid-cols-1 tablet:grid-cols-3 gap-2.5">
               {OPSI_TIPE_PEMASOK.map((opsi) => {
                 const aktif = tipePemasok === opsi.nilai;
                 return (
@@ -332,7 +369,7 @@ export function DaftarPage() {
               <span className="text-merah-700 ml-1" aria-hidden="true">*</span>
             </legend>
 
-            <div className="flex flex-col gap-2">
+            <div className="grid grid-cols-1 tablet:grid-cols-3 gap-2.5">
               {OPSI_TUJUAN_PENERIMA.map((opsi) => {
                 const aktif = subTujuanId === opsi.id;
                 return (
@@ -406,40 +443,42 @@ export function DaftarPage() {
           disabled={sedangProses}
         />
 
-        <InputField
-          id="daftar-email"
-          name="email"
-          type="email"
-          label="Email"
-          value={email}
-          onChange={(e) => {
-            setEmail(e.target.value);
-            hapusGalatKolom('email');
-          }}
-          placeholder="nama@contoh.id"
-          wajib
-          autoComplete="email"
-          galat={galatKolom.email}
-          disabled={sedangProses}
-        />
+        <div className="grid grid-cols-1 tablet:grid-cols-2 gap-4">
+          <InputField
+            id="daftar-email"
+            name="email"
+            type="email"
+            label="Email"
+            value={email}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              hapusGalatKolom('email');
+            }}
+            placeholder="nama@contoh.id"
+            wajib
+            autoComplete="email"
+            galat={galatKolom.email}
+            disabled={sedangProses}
+          />
 
-        <InputField
-          id="daftar-kontak"
-          name="kontak"
-          type="tel"
-          label="Nomor WhatsApp Aktif"
-          value={kontak}
-          onChange={(e) => {
-            setKontak(e.target.value);
-            hapusGalatKolom('kontak');
-          }}
-          placeholder="081234567890"
-          wajib
-          autoComplete="tel"
-          keterangan="Gunakan awalan 08 atau 62. Dipakai untuk koordinasi setelah pesanan dikonfirmasi."
-          galat={galatKolom.kontak}
-          disabled={sedangProses}
-        />
+          <InputField
+            id="daftar-kontak"
+            name="kontak"
+            type="tel"
+            label="Nomor WhatsApp Aktif"
+            value={kontak}
+            onChange={(e) => {
+              setKontak(e.target.value);
+              hapusGalatKolom('kontak');
+            }}
+            placeholder="081234567890"
+            wajib
+            autoComplete="tel"
+            keterangan="Awalan 08 atau 62 untuk koordinasi pesanan Dikonfirmasi."
+            galat={galatKolom.kontak}
+            disabled={sedangProses}
+          />
+        </div>
 
         <InputField
           id="daftar-password"

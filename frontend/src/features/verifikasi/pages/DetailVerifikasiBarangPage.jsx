@@ -53,10 +53,12 @@ function formatRentangJamAmbil(mulai, selesai) {
   try {
     const tglMulai = formatTanggalWIB(mulai);
     const tglSelesai = formatTanggalWIB(selesai);
+    const jamMulai = formatWaktu24JamWIB(mulai);
+    const jamSelesai = formatWaktu24JamWIB(selesai);
     if (tglMulai === tglSelesai) {
-      return `${tglMulai} • ${formatWaktu24JamWIB(mulai)} – ${formatWaktu24JamWIB(selesai)} WIB`;
+      return `${tglMulai} (${jamMulai} – ${jamSelesai} WIB)`;
     }
-    return `${formatTanggalWaktuWIB(mulai)} – ${formatTanggalWaktuWIB(selesai)} WIB`;
+    return `${tglMulai} (${jamMulai}) – ${tglSelesai} (${jamSelesai}) WIB`;
   } catch {
     return '-';
   }
@@ -300,12 +302,18 @@ export function DetailVerifikasiBarangPage() {
             <Card className="flex flex-col tablet:flex-row tablet:items-center justify-between gap-4">
               <div className="flex flex-col gap-2 min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[14px] leading-[20px] font-semibold text-hijau-700 tabular-nums">
-                    V2 • Barang Pangan • #{barang.id_barang || id}
+                  <span className="inline-flex items-center rounded-kecil bg-hijau-50 px-2 py-0.5 text-[12px] leading-[18px] font-semibold text-hijau-700">
+                    V2
+                  </span>
+                  <span className="text-[13px] leading-[18px] font-medium text-teks-600">
+                    Barang Pangan
+                  </span>
+                  <span className="inline-flex items-center rounded-kecil bg-krem-100 border border-teks-400/20 px-2 py-0.5 text-[13px] leading-[18px] font-semibold text-teks-900 tabular-nums">
+                    #{barang.id_barang || id}
                   </span>
                   <Badge status={statusBarang} jenisEnum="status_barang_t" className="shrink-0 whitespace-nowrap" />
                   {barang.asal_sisa ? (
-                    <span className="rounded-sedang bg-krem-100 border border-krem-200 px-2.5 py-1 text-[13px] leading-[18px] font-medium text-teks-600">
+                    <span className="inline-flex items-center rounded-kecil bg-krem-100 border border-teks-400/20 px-2 py-0.5 text-[13px] leading-[18px] font-medium text-teks-600">
                       {barang.asal_sisa}
                     </span>
                   ) : null}
@@ -315,7 +323,7 @@ export function DetailVerifikasiBarangPage() {
                 </h1>
                 {barang.tanggal_unggah ? (
                   <p className="text-[14px] leading-[20px] text-teks-600 tabular-nums">
-                    Diunggah pada {formatTanggalWaktuWIB(barang.tanggal_unggah)} WIB
+                    Diunggah pada {formatTanggalWIB(barang.tanggal_unggah)} ({formatWaktu24JamWIB(barang.tanggal_unggah)} WIB)
                   </p>
                 ) : null}
               </div>

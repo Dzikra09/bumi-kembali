@@ -8,7 +8,7 @@ import {
   Search,
 } from 'lucide-react';
 import { Badge, Button, Card, Pagination } from '../../../components';
-import { formatTanggalWaktuWIB } from '../../../core/utils';
+import { formatTanggalWIB, formatWaktu24JamWIB } from '../../../core/utils';
 import { LayoutAdmin } from '../../verifikasi';
 import {
   OPSI_JENIS_OBJEK_RIWAYAT,
@@ -18,6 +18,15 @@ import {
 import { ambilPesanGalatRiwayat, useDaftarRiwayatAdmin } from '../hooks/useRiwayatApi';
 
 const PER_HALAMAN = 20;
+
+function formatTanggalJamKurungWIB(nilai) {
+  if (!nilai) return '-';
+  try {
+    return `${formatTanggalWIB(nilai)} (${formatWaktu24JamWIB(nilai)} WIB)`;
+  } catch {
+    return '-';
+  }
+}
 
 /**
  * Halaman Riwayat Keputusan Verifikasi & Audit Admin (/admin/riwayat).
@@ -75,10 +84,6 @@ export function RiwayatVerifikasiPage() {
         {/* Header Halaman (tanpa tombol unduh/ekspor/cetak sesuai D-29 dan tanpa metrik D-36) */}
         <div className="flex flex-col tablet:flex-row tablet:items-start tablet:justify-between gap-4">
           <div className="flex flex-col gap-1">
-            <div className="inline-flex items-center gap-1.5 text-[12px] leading-[16px] font-semibold uppercase tracking-wide text-hijau-700">
-              <History className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>Riwayat Keputusan Verifikasi &amp; Audit</span>
-            </div>
             <h1 className="text-[28px] leading-[36px] tablet:text-[36px] tablet:leading-[44px] font-bold text-teks-900 break-words">
               Riwayat Keputusan Verifikasi
             </h1>
@@ -236,99 +241,117 @@ export function RiwayatVerifikasiPage() {
         ) : (
           <div className="flex flex-col gap-4">
             {/* Tabel Desktop (selaras referensi-ui tanpa snapshot/SHA/geotag D-33) */}
-            <Card className="hidden desktop:block overflow-x-auto p-0 tablet:p-0">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="border-b border-krem-200 bg-krem-100 text-[12px] leading-[16px] font-semibold uppercase tracking-wide text-teks-600">
-                    <th className="px-5 py-3.5">Waktu &amp; ID</th>
-                    <th className="px-5 py-3.5">Admin</th>
-                    <th className="px-5 py-3.5">Jenis Objek</th>
-                    <th className="px-5 py-3.5">Objek Terkait</th>
-                    <th className="px-5 py-3.5">Keputusan</th>
-                    <th className="px-5 py-3.5">Catatan</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-krem-200 text-[16px] leading-[24px]">
-                  {items.map((item) => {
-                    const tautanDetail = ruteDetailObjekRiwayat(item);
-                    const inisial = buatInisialAdmin(item.nama_admin);
+            <div className="hidden desktop:block rounded-besar border border-krem-200 bg-white overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="border-b border-teks-400/20 bg-krem-100 text-[12px] leading-[16px] font-semibold uppercase tracking-wide text-teks-600">
+                      <th className="px-4 py-3.5 whitespace-nowrap">Waktu &amp; ID</th>
+                      <th className="px-4 py-3.5 whitespace-nowrap">Admin</th>
+                      <th className="px-4 py-3.5 whitespace-nowrap">Jenis Objek</th>
+                      <th className="px-4 py-3.5 whitespace-nowrap">Objek Terkait</th>
+                      <th className="px-4 py-3.5 whitespace-nowrap">Keputusan</th>
+                      <th className="px-4 py-3.5 whitespace-nowrap">Catatan</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-krem-200 text-[15px] leading-[22px]">
+                    {items.map((item) => {
+                      const tautanDetail = ruteDetailObjekRiwayat(item);
+                      const inisial = buatInisialAdmin(item.nama_admin);
 
-                    return (
-                      <tr
-                        key={item.id_verifikasi}
-                        className="hover:bg-krem-50 transition-colors"
-                      >
-                        <td className="px-5 py-4 align-top whitespace-nowrap tabular-nums">
-                          <div className="flex flex-col gap-0.5">
-                            <span className="text-[15px] leading-[22px] font-semibold text-teks-900">
-                              {item.tanggal ? `${formatTanggalWaktuWIB(item.tanggal)} WIB` : '-'}
-                            </span>
-                            <span className="text-[12px] leading-[16px] text-teks-600">
-                              Riwayat #{item.id_verifikasi}
-                            </span>
-                          </div>
-                        </td>
-
-                        <td className="px-5 py-4 align-top whitespace-nowrap">
-                          <div className="flex items-center gap-2.5">
-                            <span
-                              aria-hidden="true"
-                              className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-hijau-700 text-white text-[12px] font-bold shrink-0"
-                            >
-                              {inisial}
-                            </span>
-                            <span className="text-[15px] leading-[22px] font-medium text-teks-900">
-                              {item.nama_admin || `Admin #${item.id_admin}`}
-                            </span>
-                          </div>
-                        </td>
-
-                        <td className="px-5 py-4 align-top whitespace-nowrap">
-                          <span className="inline-flex items-center rounded-kecil bg-krem-100 border border-krem-200 px-2.5 py-1 text-[13px] leading-[18px] font-semibold text-teks-900">
-                            {item.jenis_objek}
-                          </span>
-                        </td>
-
-                        <td className="px-5 py-4 align-top">
-                          <div className="flex flex-col gap-0.5">
-                            {tautanDetail ? (
-                              <Link
-                                to={tautanDetail}
-                                className="inline-flex items-center gap-1 font-semibold text-hijau-700 hover:text-hijau-900 hover:underline w-fit"
-                              >
-                                <span>{item.nama_objek || `#${item.id_objek}`}</span>
-                                <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                              </Link>
-                            ) : (
-                              <span className="font-semibold text-teks-900">
-                                {item.nama_objek || `#${item.id_objek}`}
+                      return (
+                        <tr
+                          key={item.id_verifikasi}
+                          className="hover:bg-krem-50/80 transition-colors"
+                        >
+                          <td className="px-4 py-3.5 align-middle whitespace-nowrap tabular-nums">
+                            <div className="flex flex-col gap-0.5">
+                              <span className="text-[14px] leading-[20px] font-semibold text-teks-900">
+                                {formatTanggalJamKurungWIB(item.tanggal)}
                               </span>
-                            )}
-                            <span className="text-[13px] leading-[18px] text-teks-600 tabular-nums">
-                              ID #{item.id_objek}
-                              {item.keterangan_objek ? ` • ${item.keterangan_objek}` : ''}
-                              {item.nama_pemasok_barang ? ` • ${item.nama_pemasok_barang}` : ''}
+                              <span className="text-[12px] leading-[16px] text-teks-600">
+                                Riwayat #{item.id_verifikasi}
+                              </span>
+                            </div>
+                          </td>
+
+                          <td className="px-4 py-3.5 align-middle whitespace-nowrap">
+                            <div className="flex items-center gap-2.5">
+                              <span
+                                aria-hidden="true"
+                                className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-hijau-700 text-white text-[12px] font-bold shrink-0"
+                              >
+                                {inisial}
+                              </span>
+                              <span className="text-[14px] leading-[20px] font-medium text-teks-900">
+                                {item.nama_admin || `Admin #${item.id_admin}`}
+                              </span>
+                            </div>
+                          </td>
+
+                          <td className="px-4 py-3.5 align-middle whitespace-nowrap">
+                            <span className="inline-flex items-center rounded-kecil bg-krem-100 border border-teks-400/20 px-2.5 py-1 text-[12px] leading-[18px] font-semibold text-teks-900">
+                              {item.jenis_objek}
                             </span>
-                          </div>
-                        </td>
+                          </td>
 
-                        <td className="px-5 py-4 align-top whitespace-nowrap">
-                          <Badge status={item.hasil} jenisEnum="hasil_verifikasi_t" />
-                        </td>
+                          <td className="px-4 py-3.5 align-middle min-w-[230px]">
+                            <div className="flex flex-col gap-1.5">
+                              {tautanDetail ? (
+                                <Link
+                                  to={tautanDetail}
+                                  className="inline-flex items-center gap-1.5 text-[15px] leading-[21px] font-semibold text-hijau-700 hover:text-hijau-900 hover:underline w-fit"
+                                >
+                                  <span className="break-words">
+                                    {item.nama_objek || `#${item.id_objek}`}
+                                  </span>
+                                  <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                                </Link>
+                              ) : (
+                                <span className="text-[15px] leading-[21px] font-semibold text-teks-900 break-words">
+                                  {item.nama_objek || `#${item.id_objek}`}
+                                </span>
+                              )}
+                              <div className="flex flex-wrap items-center gap-1.5 text-[12px] leading-[16px]">
+                                <span className="inline-flex items-center rounded-kecil bg-krem-100 border border-teks-400/20 px-1.5 py-0.5 font-semibold text-teks-600 tabular-nums">
+                                  ID #{item.id_objek}
+                                </span>
+                                {item.keterangan_objek ? (
+                                  <span className="inline-flex items-center rounded-kecil bg-hijau-50 px-1.5 py-0.5 font-medium text-hijau-700">
+                                    {item.keterangan_objek}
+                                  </span>
+                                ) : null}
+                                {item.nama_pemasok_barang ? (
+                                  <span className="text-teks-600 break-words">
+                                    {item.nama_pemasok_barang}
+                                  </span>
+                                ) : null}
+                              </div>
+                            </div>
+                          </td>
 
-                        <td className="px-5 py-4 align-top text-[14px] leading-[20px] text-teks-900 max-w-sm">
-                          {item.catatan ? (
-                            <p className="whitespace-pre-line">{item.catatan}</p>
-                          ) : (
-                            <span className="text-teks-400">Tanpa catatan tambahan</span>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </Card>
+                          <td className="px-4 py-3.5 align-middle whitespace-nowrap">
+                            <Badge
+                              status={item.hasil}
+                              jenisEnum="hasil_verifikasi_t"
+                              className="whitespace-nowrap"
+                            />
+                          </td>
+
+                          <td className="px-4 py-3.5 align-middle text-[13px] leading-[19px] text-teks-900 max-w-xs">
+                            {item.catatan ? (
+                              <p className="whitespace-pre-line break-words">{item.catatan}</p>
+                            ) : (
+                              <span className="text-teks-400">Tanpa catatan tambahan</span>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
 
             {/* Daftar Kartu Mobile & Tablet (<desktop, Design_System.md Bag. 5: bukan tabel bergulir ke samping) */}
             <div className="desktop:hidden flex flex-col gap-3">
@@ -343,14 +366,22 @@ export function RiwayatVerifikasiPage() {
                         className="shrink-0 whitespace-nowrap"
                       />
                       <span className="text-[13px] leading-[18px] text-teks-600 tabular-nums">
-                        {item.tanggal ? `${formatTanggalWaktuWIB(item.tanggal)} WIB` : '-'}
+                        {formatTanggalJamKurungWIB(item.tanggal)}
                       </span>
                     </div>
 
-                    <div className="flex flex-col gap-1 min-w-0">
-                      <span className="text-[12px] leading-[16px] font-semibold text-hijau-700 tabular-nums break-words">
-                        #{item.id_verifikasi} • {item.jenis_objek} • ID #{item.id_objek}
-                      </span>
+                    <div className="flex flex-col gap-1.5 min-w-0">
+                      <div className="flex flex-wrap items-center gap-1.5 text-[11px] leading-[16px]">
+                        <span className="inline-flex items-center rounded-kecil bg-krem-100 border border-teks-400/20 px-1.5 py-0.5 font-semibold text-teks-600 tabular-nums">
+                          Riwayat #{item.id_verifikasi}
+                        </span>
+                        <span className="inline-flex items-center rounded-kecil bg-hijau-50 px-1.5 py-0.5 font-semibold text-hijau-700">
+                          {item.jenis_objek}
+                        </span>
+                        <span className="inline-flex items-center rounded-kecil bg-krem-100 border border-teks-400/20 px-1.5 py-0.5 font-medium text-teks-600 tabular-nums">
+                          ID #{item.id_objek}
+                        </span>
+                      </div>
                       {tautanDetail ? (
                         <Link
                           to={tautanDetail}
